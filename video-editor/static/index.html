@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chỉnh video 9:16</title>
+<style>
+@font-face { font-family: 'Edit'; src: url('/font.ttf'); }
+:root {
+  --bg: #16181d; --panel: #1f232a; --line: #2e333c; --text: #e8eaee; --muted: #9aa1ad;
+  --accent: #fdc415; --red: #e52b32; --green: #00843d; --clip: #2f6fde; --txt: #b45bd6;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; }
+body { display: grid; grid-template-rows: auto 1fr 250px; height: 100vh; }
+header { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+header h1 { font-size: 15px; margin: 0 12px 0 0; }
+button { background: #2b313b; color: var(--text); border: 1px solid #3a414d; border-radius: 6px; padding: 6px 10px; cursor: pointer; font: inherit; }
+button:hover { background: #343b47; }
+button.primary { background: var(--accent); color: #1a1a1a; border-color: var(--accent); font-weight: 700; }
+button:disabled { opacity: .5; cursor: default; }
+.sp { flex: 1; }
+#status { color: var(--muted); font-size: 13px; }
+#status a { color: var(--accent); }
+main { display: grid; grid-template-columns: 240px 1fr 280px; min-height: 0; }
+aside { background: var(--panel); border-right: 1px solid var(--line); overflow: auto; padding: 10px; }
+aside.right { border-right: 0; border-left: 1px solid var(--line); }
+h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 4px 0 8px; }
+.lib { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.lib .item { background: #111; border-radius: 6px; overflow: hidden; cursor: pointer; position: relative; border: 2px solid transparent; }
+.lib .item:hover { border-color: var(--accent); }
+.lib img { width: 100%; aspect-ratio: 9/16; object-fit: cover; display: block; }
+.lib .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 4px; font-size: 11px; background: rgba(0,0,0,.65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 0; padding: 10px; }
+#frame { position: relative; height: 100%; max-height: calc(100vh - 360px); aspect-ratio: 9/16; background: #000; overflow: hidden; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
+#frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+#overlay { position: absolute; inset: 0; pointer-events: none; }
+#overlay .t { position: absolute; left: 4%; right: 4%; text-align: center; font-family: 'Edit', sans-serif; white-space: pre-wrap; transform: translateY(-50%); pointer-events: auto; cursor: ns-resize; line-height: 1.2; }
+#overlay .t.sel { outline: 1px dashed var(--accent); }
+#empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); text-align: center; padding: 20px; }
+.transport { display: flex; gap: 8px; align-items: center; }
+#tc { font-variant-numeric: tabular-nums; color: var(--muted); }
+label { display: block; color: var(--muted); font-size: 12px; margin: 8px 0 3px; }
+input[type=number], textarea, input[type=text] { width: 100%; background: #12151a; color: var(--text); border: 1px solid #3a414d; border-radius: 6px; padding: 6px; font: inherit; }
+textarea { min-height: 70px; resize: vertical; }
+.row { display: flex; gap: 8px; } .row > div { flex: 1; }
+input[type=color] { width: 100%; height: 32px; border: 1px solid #3a414d; background: #12151a; border-radius: 6px; }
+.hint { color: var(--muted); font-size: 12px; }
+footer { border-top: 1px solid var(--line); background: var(--panel); display: grid; grid-template-rows: 34px 1fr; min-height: 0; }
+.tlbar { display: flex; gap: 6px; align-items: center; padding: 4px 10px; border-bottom: 1px solid var(--line); }
+#tlwrap { overflow-x: auto; overflow-y: hidden; position: relative; }
+#tl { position: relative; height: 100%; min-width: 100%; }
+#ruler { position: absolute; left: 0; right: 0; top: 0; height: 22px; border-bottom: 1px solid var(--line); cursor: pointer; }
+#ruler span { position: absolute; top: 3px; font-size: 10px; color: var(--muted); transform: translateX(3px); }
+#ruler i { position: absolute; bottom: 0; width: 1px; height: 6px; background: #4a515d; }
+.track { position: absolute; left: 0; right: 0; }
+#vtrack { top: 30px; height: 96px; }
+#ttrack { top: 134px; height: 44px; }
+.trklabel { position: sticky; left: 0; }
+.blk { position: absolute; top: 0; bottom: 0; border-radius: 6px; overflow: hidden; cursor: grab; user-select: none; touch-action: none; border: 2px solid rgba(255,255,255,.12); }
+.blk.v { background: var(--clip) center/auto 100% repeat-x; }
+.blk.v .nm { position: absolute; left: 6px; top: 4px; font-size: 11px; background: rgba(0,0,0,.6); padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+.blk.v .du { position: absolute; left: 6px; bottom: 4px; font-size: 11px; background: rgba(0,0,0,.6); padding: 1px 5px; border-radius: 4px; }
+.blk.t { background: var(--txt); padding: 4px 10px; font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+.blk.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.blk.drag { opacity: .85; z-index: 5; cursor: grabbing; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+.h { position: absolute; top: 0; bottom: 0; width: 10px; cursor: ew-resize; background: rgba(255,255,255,.18); }
+.h.l { left: 0; } .h.r { right: 0; }
+.h:hover { background: var(--accent); }
+.gap { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--accent); display: none; z-index: 6; }
+#ph { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--red); pointer-events: none; z-index: 8; }
+#ph::before { content: ''; position: absolute; top: 0; left: -6px; border: 7px solid transparent; border-top-color: var(--red); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎬 Chỉnh video 9:16</h1>
+  <button id="bPlay">▶ Phát</button>
+  <button id="bSplit" title="Cắt đoạn clip tại vị trí đầu phát (phím S)">✂ Cắt tại đầu phát</button>
+  <button id="bDel" title="Xoá đoạn/chữ đang chọn (phím Delete)">🗑 Xoá</button>
+  <button id="bText">T＋ Thêm chữ</button>
+  <button id="bClear">Làm mới</button>
+  <span class="sp"></span>
+  <span id="status"></span>
+  <button id="bExport" class="primary">⬇ Xuất video</button>
+</header>
+<main>
+  <aside>
+    <h2>Thư viện clip</h2>
+    <div class="hint" id="libhint">Bấm vào clip để thêm vào cuối timeline.</div>
+    <div class="lib" id="lib"></div>
+  </aside>
+  <section class="stage">
+    <div id="frame">
+      <video id="vid" playsinline preload="auto"></video>
+      <div id="overlay"></div>
+      <div id="empty">Chọn clip ở thư viện bên trái để bắt đầu</div>
+    </div>
+    <div class="transport"><span id="tc">0:00.0 / 0:00.0</span></div>
+  </section>
+  <aside class="right">
+    <h2>Chữ trên hình</h2>
+    <div id="props"><p class="hint">Chọn một khối chữ ở timeline (dòng tím) hoặc bấm “Thêm chữ”.</p></div>
+    <h2 style="margin-top:18px">Cách dùng</h2>
+    <p class="hint">• Kéo khối clip để đổi thứ tự.<br>• Kéo mép trái/phải để cắt bớt hoặc kéo dài.<br>• Bấm thước thời gian để đặt đầu phát, <b>S</b> để cắt, <b>Space</b> để phát.<br>• Kéo chữ trên khung xem trước lên/xuống để đổi vị trí.</p>
+  </aside>
+</main>
+<footer>
+  <div class="tlbar">
+    <span class="hint">Timeline</span><span class="sp"></span>
+    <span class="hint">Thu phóng</span><input id="zoom" type="range" min="20" max="200" value="60">
+  </div>
+  <div id="tlwrap"><div id="tl">
+    <div id="ruler"></div>
+    <div class="track" id="vtrack"></div>
+    <div class="track" id="ttrack"></div>
+    <div class="gap" id="gap"></div>
+    <div id="ph"></div>
+  </div></div>
+</footer>
+<script>
+const $ = s => document.querySelector(s);
+const vid = $('#vid'), overlay = $('#overlay');
+let CLIPS = {}, pps = 60, playhead = 0, playing = false, sel = null, curSeg = -1;
+let P = { timeline: [], texts: [] };
+const uid = () => Math.random().toString(36).slice(2, 9);
+const fmt = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = (t - m * 60); return m + ':' + s.toFixed(1).padStart(4, '0'); };
+
+function save() { try { localStorage.setItem('ve-project', JSON.stringify(P)); } catch (e) {} }
+function load() { try { const j = JSON.parse(localStorage.getItem('ve-project')); if (j && j.timeline) P = j; } catch (e) {} }
+
+const segs = () => { let s = 0; return P.timeline.filter(x => CLIPS[x.clipId]).map(x => { const o = { ...x, start: s, len: x.out - x.in }; s += o.len; return o; }); };
+const total = () => segs().reduce((a, s) => a + s.len, 0);
+
+async function init() {
+  const r = await fetch('/api/clips'); const j = await r.json();
+  j.clips.forEach(c => CLIPS[c.id] = c);
+  load(); P.timeline = P.timeline.filter(x => CLIPS[x.clipId]);
+  $('#lib').innerHTML = '';
+  j.clips.forEach(c => {
+    const d = document.createElement('div'); d.className = 'item'; d.title = c.name + ' · ' + c.dur.toFixed(1) + 's';
+    d.innerHTML = `<img loading="lazy" src="/thumb/${c.id}"><div class="cap">${c.name} · ${c.dur.toFixed(1)}s</div>`;
+    d.onclick = () => { P.timeline.push({ uid: uid(), clipId: c.id, in: 0, out: c.dur }); render(); seek(playhead); save(); };
+    $('#lib').appendChild(d);
+  });
+  if (!j.clips.length) $('#libhint').textContent = 'Chưa có video trong: ' + j.dirs.join(', ');
+  render(); seek(0);
+}
+
+// ---------------------------------------------------------------- preview
+async function showAt(t, keepPlaying) {
+  const S = segs(); if (!S.length) { vid.removeAttribute('src'); vid.load(); curSeg = -1; return; }
+  t = Math.min(Math.max(0, t), total() - 0.001);
+  let i = S.findIndex(s => t >= s.start && t < s.start + s.len); if (i < 0) i = S.length - 1;
+  const s = S[i], src = '/media/' + s.clipId;
+  if (!vid.src.endsWith(src)) {
+    vid.src = src;
+    await new Promise(r => vid.addEventListener('loadedmetadata', r, { once: true }));
+  }
+  curSeg = i; vid.currentTime = s.in + (t - s.start);
+  if (keepPlaying) { try { await vid.play(); } catch (e) {} }
+}
+function seek(t) { playhead = Math.max(0, Math.min(t, total())); showAt(playhead, playing); drawPH(); drawText(); }
+
+function tick() {
+  if (!playing) return;
+  const S = segs(), s = S[curSeg];
+  if (s && !vid.seeking) {
+    const t = s.start + (vid.currentTime - s.in);
+    if (vid.currentTime >= s.out - 0.04 || vid.ended) {
+      if (curSeg + 1 < S.length) { playhead = S[curSeg + 1].start; showAt(playhead, true); }
+      else { stop(); playhead = total(); }
+    } else playhead = t;
+    drawPH(); drawText();
+  }
+  requestAnimationFrame(tick);
+}
+async function play() {
+  if (!segs().length) return;
+  if (playhead >= total() - 0.05) playhead = 0;
+  playing = true; $('#bPlay').textContent = '⏸ Tạm dừng';
+  await showAt(playhead, true); requestAnimationFrame(tick);
+}
+function stop() { playing = false; vid.pause(); $('#bPlay').textContent = '▶ Phát'; }
+
+function drawText() {
+  const h = $('#frame').clientHeight, k = h / 1920;
+  overlay.innerHTML = '';
+  P.texts.forEach(t => {
+    if (playhead < t.start || playhead >= t.start + t.dur) return;
+    const d = document.createElement('div'); d.className = 't' + (sel && sel.id === t.uid ? ' sel' : '');
+    d.textContent = t.text; d.style.top = (t.y * 100) + '%'; d.style.fontSize = (t.size * k) + 'px'; d.style.color = t.color;
+    const sw = t.stroke * k;
+    if (sw > 0) d.style.webkitTextStroke = (sw * 2) + 'px ' + t.strokeColor, d.style.paintOrder = 'stroke fill';
+    if (t.box) { d.style.background = t.boxColor + 'd9'; d.style.left = 'auto'; d.style.right = 'auto'; d.style.padding = (t.size * k * .35) + 'px'; d.style.left = '50%'; d.style.transform = 'translate(-50%,-50%)'; d.style.maxWidth = '92%'; }
+    d.onpointerdown = e => {
+      e.preventDefault(); select('t', t.uid); const fr = $('#frame').getBoundingClientRect();
+      const mv = ev => { t.y = Math.min(.97, Math.max(.03, (ev.clientY - fr.top) / fr.height)); drawText(); props(); };
+      const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); save(); };
+      addEventListener('pointermove', mv); addEventListener('pointerup', up);
+    };
+    overlay.appendChild(d);
+  });
+  $('#empty').style.display = segs().length ? 'none' : 'grid';
+  $('#tc').textContent = fmt(playhead) + ' / ' + fmt(total());
+}
+
+// ---------------------------------------------------------------- timeline
+function drawPH() { $('#ph').style.left = (playhead * pps) + 'px'; }
+function render() {
+  const S = segs(), T = total();
+  const end = Math.max(T, ...P.texts.map(t => t.start + t.dur), 10) + 5;
+  $('#tl').style.width = (end * pps) + 'px';
+  // ruler
+  const R = $('#ruler'); R.innerHTML = '';
+  const step = pps > 90 ? 1 : pps > 40 ? 2 : 5;
+  for (let s = 0; s <= end; s += step) R.insertAdjacentHTML('beforeend', `<i style="left:${s * pps}px"></i><span style="left:${s * pps}px">${fmt(s).replace('.0', '')}</span>`);
+  // video blocks
+  const V = $('#vtrack'); V.innerHTML = '';
+  S.forEach((s, i) => {
+    const b = document.createElement('div'); b.className = 'blk v' + (sel && sel.id === s.uid ? ' sel' : '');
+    b.style.left = (s.start * pps) + 'px'; b.style.width = Math.max(6, s.len * pps) + 'px';
+    b.style.backgroundImage = `url(/thumb/${s.clipId})`;
+    b.innerHTML = `<span class="nm">${i + 1}. ${CLIPS[s.clipId].name}</span><span class="du">${s.len.toFixed(1)}s</span><div class="h l"></div><div class="h r"></div>`;
+    b.dataset.uid = s.uid; V.appendChild(b);
+    b.onpointerdown = e => clipDown(e, s.uid);
+  });
+  // text blocks
+  const TT = $('#ttrack'); TT.innerHTML = '';
+  P.texts.forEach(t => {
+    const b = document.createElement('div'); b.className = 'blk t' + (sel && sel.id === t.uid ? ' sel' : '');
+    b.style.left = (t.start * pps) + 'px'; b.style.width = Math.max(6, t.dur * pps) + 'px';
+    b.innerHTML = `${t.text.replace(/</g, '&lt;') || '(trống)'}<div class="h l"></div><div class="h r"></div>`;
+    TT.appendChild(b); b.onpointerdown = e => textDown(e, t.uid);
+  });
+  drawPH(); drawText(); props();
+}
+
+function select(kind, id) { sel = id ? { kind, id } : null; render(); }
+
+function clipDown(e, id) {
+  e.preventDefault(); select('v', id);
+  const idx = P.timeline.findIndex(x => x.uid === id), seg = P.timeline[idx], c = CLIPS[seg.clipId];
+  const x0 = e.clientX, in0 = seg.in, out0 = seg.out, edge = e.target.classList.contains('l') ? 'l' : e.target.classList.contains('r') ? 'r' : null;
+  const blk = e.currentTarget; let moved = false;
+  if (edge) {
+    const mv = ev => {
+      const d = (ev.clientX - x0) / pps;
+      if (edge === 'r') seg.out = Math.min(c.dur, Math.max(seg.in + 0.2, out0 + d));
+      else seg.in = Math.max(0, Math.min(seg.out - 0.2, in0 + d));
+      render(); seek(Math.min(playhead, total()));
+    };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); save(); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); return;
+  }
+  // reorder
+  blk.classList.add('drag'); const gap = $('#gap'); let target = idx;
+  const mv = ev => {
+    const dx = ev.clientX - x0; if (Math.abs(dx) > 3) moved = true;
+    blk.style.transform = `translateX(${dx}px)`;
+    const rect = $('#vtrack').getBoundingClientRect(), x = ev.clientX - rect.left;
+    const S = segs(); target = S.length;
+    for (let i = 0; i < S.length; i++) if (x < (S[i].start + S[i].len / 2) * pps) { target = i; break; }
+    const gx = target < S.length ? S[target].start * pps : total() * pps;
+    gap.style.display = moved ? 'block' : 'none'; gap.style.left = (gx - 1) + 'px'; gap.style.top = '30px'; gap.style.height = '96px';
+  };
+  const up = ev => {
+    removeEventListener('pointermove', mv); removeEventListener('pointerup', up); gap.style.display = 'none';
+    if (moved) {
+      const [it] = P.timeline.splice(idx, 1); if (target > idx) target--; P.timeline.splice(target, 0, it); save(); render(); seek(playhead);
+    } else { render(); const s = segs().find(s => s.uid === id); seek(s.start + Math.max(0, (ev.clientX - x0) / pps + (e.offsetX || 0) / pps)); }
+  };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+}
+
+function textDown(e, id) {
+  e.preventDefault(); select('t', id);
+  const t = P.texts.find(x => x.uid === id), x0 = e.clientX, s0 = t.start, d0 = t.dur;
+  const edge = e.target.classList.contains('l') ? 'l' : e.target.classList.contains('r') ? 'r' : null;
+  const mv = ev => {
+    const d = (ev.clientX - x0) / pps;
+    if (edge === 'r') t.dur = Math.max(0.2, d0 + d);
+    else if (edge === 'l') { const ns = Math.max(0, Math.min(s0 + d0 - 0.2, s0 + d)); t.dur = d0 + (s0 - ns); t.start = ns; }
+    else t.start = Math.max(0, s0 + d);
+    render();
+  };
+  const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); save(); };
+  addEventListener('pointermove', mv); addEventListener('pointerup', up);
+}
+
+function props() {
+  const box = $('#props');
+  const t = sel && sel.kind === 't' && P.texts.find(x => x.uid === sel.id);
+  if (!t) { if (box.dataset.for) { box.dataset.for = ''; box.innerHTML = '<p class="hint">Chọn một khối chữ ở timeline (dòng tím) hoặc bấm “Thêm chữ”.</p>'; } return; }
+  if (box.dataset.for === t.uid) {   // just refresh numbers without killing focus
+    box.querySelectorAll('[data-k]').forEach(el => { if (document.activeElement !== el) { const v = t[el.dataset.k]; el.type === 'checkbox' ? el.checked = !!v : el.value = (typeof v === 'number' && el.dataset.k !== 'size' && el.dataset.k !== 'stroke') ? (+v).toFixed(2) : v; } });
+    return;
+  }
+  box.dataset.for = t.uid;
+  box.innerHTML = `
+    <label>Nội dung (Enter để xuống dòng)</label><textarea data-k="text"></textarea>
+    <div class="row"><div><label>Bắt đầu (giây)</label><input type="number" step="0.1" data-k="start"></div><div><label>Thời lượng</label><input type="number" step="0.1" data-k="dur"></div></div>
+    <div class="row"><div><label>Cỡ chữ</label><input type="number" step="2" data-k="size"></div><div><label>Vị trí dọc (0–1)</label><input type="number" step="0.01" data-k="y"></div></div>
+    <div class="row"><div><label>Màu chữ</label><input type="color" data-k="color"></div><div><label>Viền</label><input type="color" data-k="strokeColor"></div></div>
+    <div class="row"><div><label>Độ dày viền</label><input type="number" step="1" data-k="stroke"></div><div><label>Nền</label><input type="color" data-k="boxColor"></div></div>
+    <label><input type="checkbox" data-k="box"> Có khung nền sau chữ</label>
+    <div class="row" style="margin-top:8px"><button data-preset="y">Vàng</button><button data-preset="r">Đỏ</button><button data-preset="g">Xanh</button><button data-preset="w">Trắng</button></div>`;
+  box.querySelectorAll('[data-k]').forEach(el => {
+    const k = el.dataset.k; const v = t[k];
+    if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+    el.oninput = () => { t[k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (parseFloat(el.value) || 0) : el.value; if (k === 'dur') t.dur = Math.max(0.2, t.dur); render(); save(); };
+  });
+  const PR = { y: ['#e52b32', '#ffffff', '#fdc415', true], r: ['#ffffff', '#1e0f0a', '#e52b32', true], g: ['#ffffff', '#1e0f0a', '#00843d', true], w: ['#ffffff', '#1e0f0a', '#000000', false] };
+  box.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { const [c, sc, bc, bx] = PR[b.dataset.preset]; Object.assign(t, { color: c, strokeColor: sc, boxColor: bc, box: bx }); box.dataset.for = ''; render(); save(); });
+}
+
+// ---------------------------------------------------------------- actions
+$('#ruler').onpointerdown = e => {
+  const r = $('#tl').getBoundingClientRect(); const set = ev => seek((ev.clientX - r.left) / pps); set(e);
+  const up = () => { removeEventListener('pointermove', set); removeEventListener('pointerup', up); };
+  addEventListener('pointermove', set); addEventListener('pointerup', up);
+};
+$('#tlwrap').addEventListener('pointerdown', e => { if (e.target.id === 'tl' || e.target.classList.contains('track')) { select(null); const r = $('#tl').getBoundingClientRect(); seek((e.clientX - r.left) / pps); } });
+$('#zoom').oninput = e => { pps = +e.target.value; render(); };
+$('#bPlay').onclick = () => playing ? stop() : play();
+function split() {
+  const S = segs(); const i = S.findIndex(s => playhead > s.start + 0.1 && playhead < s.start + s.len - 0.1); if (i < 0) return;
+  const s = S[i], cut = s.in + (playhead - s.start), orig = P.timeline.find(x => x.uid === s.uid);
+  const nw = { uid: uid(), clipId: s.clipId, in: cut, out: orig.out }; orig.out = cut;
+  P.timeline.splice(P.timeline.indexOf(orig) + 1, 0, nw); save(); render();
+}
+function del() {
+  if (!sel) return;
+  if (sel.kind === 'v') P.timeline = P.timeline.filter(x => x.uid !== sel.id); else P.texts = P.texts.filter(x => x.uid !== sel.id);
+  sel = null; save(); render(); seek(Math.min(playhead, total()));
+}
+$('#bSplit').onclick = split; $('#bDel').onclick = del;
+$('#bText').onclick = () => {
+  const t = { uid: uid(), text: 'Chữ mới', start: +playhead.toFixed(2), dur: 3, y: 0.2, size: 80, color: '#ffffff', strokeColor: '#1e0f0a', stroke: 6, box: false, boxColor: '#e52b32' };
+  P.texts.push(t); sel = { kind: 't', id: t.uid }; save(); render();
+};
+$('#bClear').onclick = () => { if (confirm('Xoá toàn bộ timeline và chữ?')) { P = { timeline: [], texts: [] }; sel = null; stop(); save(); render(); seek(0); } };
+addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.code === 'Space') { e.preventDefault(); playing ? stop() : play(); }
+  else if (e.key === 's' || e.key === 'S') split();
+  else if (e.key === 'Delete' || e.key === 'Backspace') del();
+});
+addEventListener('resize', drawText);
+
+$('#bExport').onclick = async () => {
+  if (!segs().length) return alert('Timeline đang trống');
+  stop(); const btn = $('#bExport'); btn.disabled = true; $('#status').textContent = 'Đang xuất… 0%';
+  try {
+    const r = await fetch('/api/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(P) });
+    const { job } = await r.json();
+    for (;;) {
+      await new Promise(r => setTimeout(r, 700));
+      const j = await (await fetch('/api/job/' + job)).json();
+      if (j.state === 'done') { $('#status').innerHTML = `Xong! <a href="/exports/${j.file}" target="_blank" download>Tải ${j.file}</a>`; break; }
+      if (j.state === 'error') { $('#status').textContent = 'Lỗi: ' + j.error; break; }
+      $('#status').textContent = 'Đang xuất… ' + Math.round((j.progress || 0) * 100) + '%';
+    }
+  } catch (e) { $('#status').textContent = 'Lỗi: ' + e; }
+  btn.disabled = false;
+};
+init();
+</script>
+</body>
+</html>
