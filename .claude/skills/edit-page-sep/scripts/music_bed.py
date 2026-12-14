@@ -16,7 +16,9 @@ hz = lambda m: 440.0 * 2 ** ((m - 69) / 12)
 
 
 def add(sig, at, g, pan=0.0):
-    i = int(at * SR); j = min(n, i + len(sig))
+    i = int(at * SR)
+    if i < 0: sig = sig[-i:]; i = 0
+    j = min(n, i + len(sig))
     if j > i:
         L[i:j] += g * (1 - pan) * sig[:j - i]; R[i:j] += g * (1 + pan) * sig[:j - i]
 
