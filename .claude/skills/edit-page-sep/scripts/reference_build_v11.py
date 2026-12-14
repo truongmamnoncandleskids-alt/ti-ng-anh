@@ -296,7 +296,7 @@ TX, TH, TXT_X = 0, 225, 90; TTOP = TY - 110
 T0 = TAG[0] + 0.3
 TAGL = [TagLine('Cô Nguyễn Kim Phượng', FT(PF, 54), CREAM, TTOP + 52, T0, step=0.09, dur=0.6, lx=TXT_X),
         TagLine('THẠC SỸ TÂM LÝ', FT(BB, 25), CHAMP, TTOP + 118, T0 + 0.4, step=0.05, lx=TXT_X + 146),
-        TagLine('Nhà sáng lập Hệ thống Candles Kids', FT('PlayfairVN-600i.ttf', 30), CREAM, TTOP + 172, T0 + 0.55, step=0.04, lx=TXT_X)]
+        TagLine('Nhà sáng lập Hệ thống Mầm non CANDLES KIDS', FT('PlayfairVN-600i.ttf', 30), CREAM, TTOP + 172, T0 + 0.55, step=0.04, lx=TXT_X)]
 _xs = np.arange(W)[None, :].astype(np.float32)
 _PA = (np.clip(1 - (_xs - 640) / 320, 0, 1) * (_xs >= TX))[0]          # nền xanh đậm mờ dần sang phải
 
