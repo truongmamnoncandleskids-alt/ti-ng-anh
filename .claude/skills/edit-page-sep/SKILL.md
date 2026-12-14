@@ -36,7 +36,7 @@ File font có sẵn trong `assets/fonts/` (đều hỗ trợ đầy đủ tiến
 - Tên: **Nguyễn Kim Phượng** (xưng "Cô Phượng" / "CEO Kim Phượng")
 - Học vị: **Thạc sỹ Tâm lý** (viết đúng "Thạc sỹ" theo yêu cầu)
 - Chức danh: **Nhà sáng lập Hệ thống Trường Mầm Non Candles Kids**
-- Ảnh outtro chính thức: `assets/avatar_phuong_outro.jpg`. Avatar phụ: `assets/avatar_phuong.jpg` (ảnh gốc có khung kỷ niệm 12 năm, logo CEGA/IEYC → luôn **chỉ cắt phần chân dung**: tâm (664,480), bán kính 268 px trên ảnh 1250×1250).
+- Ảnh outtro chính thức (duy nhất): `assets/avatar_phuong_outro.jpg`.
 - Logo: `assets/logo_candleskids.png` — **chỉ hiện nổi bật khi nội dung nói trực tiếp về hệ thống/trường**; không để logo lấn nhân vật; không đặt nhiều logo/nhãn/chữ ký cùng lúc.
 
 ## 4. Xác định trụ cột TRƯỚC khi dựng
@@ -55,14 +55,23 @@ Chi tiết trang phục, bối cảnh, góc máy, cấu trúc từng trụ cột
 
 **Hook (0–3 s):** hiện ngay từ khung đầu, đọc rõ, có nghĩa độc lập; câu hỏi / quan điểm trái chiều / khoảnh khắc đáng chú ý. Chữ hook NGẮN hơn lời thoại. Không mở bằng lời chào, chức danh hay logo động. Hook dùng Playfair 800 trắng kem, 1–2 từ khóa vàng champagne, có thể đặt trên nền xanh lá đậm bán trong suốt.
 
-**Tag tên (sau hook):** tên (Playfair 800, trắng kem) + "Thạc sỹ Tâm lý" (Playfair 600i, champagne) + chức danh (Be Vietnam Pro SemiBold, kem) trên thẻ xanh lá đậm viền chỉ champagne mảnh. **Không chạy phụ đề trong lúc tag tên hiện.** Không che mặt.
+**Tag tên (sau hook):** tên (Playfair 800, trắng kem) + "Thạc sỹ Tâm lý" (Playfair 600i, champagne) + chức danh (Be Vietnam Pro SemiBold, kem) — hiện dạng CHỈ CHỮ, không thẻ/bar (xem 5b). **Không chạy phụ đề trong lúc tag tên hiện.** Không che mặt.
 
 **Phụ đề:**
-- Be Vietnam Pro Bold, trắng kem, viền/bóng mềm đen than; từ khóa nhấn vàng champagne (hoặc xanh đậm nếu nền sáng).
+- Be Vietnam Pro Bold, trắng kem viền xanh lá đậm; từ khóa nhấn = khung xanh lá đậm chữ vàng champagne (xem 5b).
 - Tối đa **2 dòng**, ngắt theo nhịp nói tự nhiên (không cắt giữa cụm từ).
 - Nền tối bán trong suốt CHỈ khi nền hình rối; không thanh đen đặc.
-- Vị trí: khoảng y ≈ 1350–1450 (trong vùng an toàn), **không che miệng, mắt, mặt** hay hành động quan trọng.
+- Vị trí: khoảng y ≈ 1420–1540 (trong vùng an toàn), **không che miệng, mắt, mặt** hay hành động quan trọng.
 - Soát chính tả, tên riêng, thuật ngữ theo đúng lời thoại (dùng whisper word timestamps rồi đối chiếu kịch bản).
+
+### 5b. Sở thích đã chốt của người dùng (áp dụng mặc định, trừ khi được yêu cầu khác)
+- **Không logo** trong suốt thân video (logo chỉ có ở outtro chung). **Không nhạc nền** trong thân video — chỉ giọng + SFX nhẹ (hook, tag, chuyển cảnh).
+- **Hook 0–3 s:** text hook (Playfair 800, kem; cụm khóa trong khung xanh viền champagne, chữ champagne) hiện đủ từ khung 0, đặt vùng trên (y ≈ 200–620) với dải gradient xanh từ mép trên; **không sub trong 3 s hook**. Visual hook = nhịp cắt nhanh (~0.3 s/cảnh, zoom-punch nhẹ), ưu tiên source có áo đỏ; giọng thoại vẫn chạy bên dưới.
+- **Tag tên:** ngay sau hook, **chỉ chữ – KHÔNG thanh bar/thẻ nền** (chỉ bóng mềm mờ phía sau để đọc rõ), cố định ở 1/3 dưới khung (y ≈ 1290), màu theo outtro: NGUYỄN KIM PHƯỢNG (kem, ExtraBold) → kẻ champagne → Thạc sỹ Tâm lý (champagne) → chức danh (kem); hiệu ứng "Doanh nghiệp". Không sub khi tag hiện.
+- **Phụ đề:** Be Vietnam Pro Bold, **trắng kem #F4F0E6, viền xanh lá đậm #064B3D**; **highlight = khung nền xanh lá đậm, chữ vàng champagne #C6A45B** (vibe outtro); y tâm ≈ 1480 (trên cảnh 3 khung: ≈ 1700). Kiểm tra mặt người trong vùng sub (haar cascade) — source nào có mặt trong vùng y 1330–1600 thì không dùng lúc có sub.
+- **Source ngang:** ghép **3 khung xếp dọc** trên nền xanh + tiêu đề Playfair champagne phía trên (ví dụ "HỌC HỎI & ĐỔI MỚI"), khung trượt vào so le, kẻ champagne giữa các khung.
+- **B-roll** chọn theo nội dung lời thoại, chuyển cảnh mờ ~0.28 s, Ken Burns nhẹ (zoom 1.0→1.06). Cắt câu vấp/lặp, đoạn nói ngoài lề.
+- Mẫu pipeline đầy đủ theo các quy tắc trên: `scripts/reference_build_v11.py`.
 
 **Từ khóa / nhãn:** 1–3 cụm/video, ngắn; không tô màu gần như mọi câu.
 
@@ -84,8 +93,8 @@ Render: `python3 scripts/outro.py OUT.mp4 [--dur 5] [--preview outro.png]` → 5
 - Nền xanh lá đậm #064B3D (sáng nhẹ ở giữa), chữ kem ấm, font Be Vietnam Pro đậm, căn giữa, theo thứ tự:
   **NGUYỄN KIM PHƯỢNG** → **Thạc sỹ Tâm lý** → Nhà sáng lập Hệ thống Trường Mầm Non / Candles Kids → đường kẻ champagne → **THEO DÕI CÔ PHƯỢNG** → Học hỏi mỗi ngày – / Lan tỏa giá trị tốt đẹp → trái tim champagne (đập nhẹ).
 - Hiệu ứng chữ kiểu **"Doanh nghiệp" (Business) của Canva**: từng từ trượt lên từ sau mặt nạ chân chữ, so le theo từ, ease-out mượt; không nảy, không xoay.
-- Không tạo outtro khác cho từng trụ cột. Mẫu cũ (Playfair, "Cảm ơn bạn đã xem") lưu ở `scripts/outro_v1_elegant.py` chỉ để tham khảo.
-- Ghép vào video: nối outtro sau video chính (concat hoặc chuyển cảnh mờ 0.3–0.4 s).
+- Đây là phiên bản outtro DUY NHẤT (các mẫu cũ đỏ/vàng "HẸN GẶP LẠI", mẫu Playfair "Cảm ơn bạn đã xem" đã bỏ hẳn). Không tạo outtro khác cho từng trụ cột.
+- Ghép vào video: `python3 scripts/append_outro.py IN.mp4 OUT.mp4 [--cut giây_bắt_đầu_outtro_cũ]` — tự chọn bản 9:16 hoặc 1:1 (`outro.py --square`), mờ chuyển 0.35 s, cân âm lượng và chuẩn hoá −16 LUFS.
 
 ## 8. Quy trình làm việc
 

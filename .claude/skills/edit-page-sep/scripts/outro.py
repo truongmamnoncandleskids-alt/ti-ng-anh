@@ -23,6 +23,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--dur',
 ap.add_argument('--photo', default=os.path.join(A, 'avatar_phuong_outro.jpg'))
 ap.add_argument('--face', default='657,860,520', help='cx,cy,r của vùng cắt chân dung trên ảnh gốc')
 ap.add_argument('--preview'); ap.add_argument('--silent', action='store_true')
+ap.add_argument('--square', action='store_true', help='xuất 1080x1080 cho video vuông 1:1 (thu nhỏ bố cục dọc, đặt giữa)')
 a = ap.parse_args()
 
 
@@ -112,9 +113,27 @@ def heart(im, cx, cy, s, alpha):
     im.alpha_composite(col, (int(cx - m.width / 2), int(cy - m.height / 2)))
 
 
+def zoom_bg(bg, t):
+    w0, h0 = bg.size; z = 1 + 0.025 * t / a.dur; bw, bh = int(w0 * z), int(h0 * z)
+    return bg.resize((bw, bh), Image.BILINEAR).crop(((bw - w0) // 2, (bh - h0) // 2, (bw - w0) // 2 + w0, (bh - h0) // 2 + h0))
+
+
+OW, OH = (1080, 1080) if a.square else (W, H)
+if a.square:
+    yy, xx = np.mgrid[0:OH, 0:OW]; rq = np.sqrt(((xx - OW / 2) / OW) ** 2 + ((yy - OH * 0.45) / OH) ** 2)
+    kq = np.clip(1 - rq * 1.5, 0, 1)[..., None]
+    BGQ = Image.fromarray(np.clip(np.array(GREEN) * (0.78 + 0.38 * kq), 0, 255).astype(np.uint8)).convert('RGBA')
+    QS = 0.58; QY = int(OH / 2 - 967 * QS)               # nội dung dọc (y 160..1775) thu nhỏ, đặt giữa khung vuông
+
+
 def frame(t):
-    z = 1 + 0.025 * t / a.dur; bw, bh = int(W * z), int(H * z)
-    im = BG.resize((bw, bh), Image.BILINEAR).crop(((bw - W) // 2, (bh - H) // 2, (bw - W) // 2 + W, (bh - H) // 2 + H))
+    if not a.square:
+        return frame_tall(t, zoom_bg(BG, t))
+    fg = frame_tall(t, Image.new('RGBA', (W, H))).resize((int(W * QS), int(H * QS)), Image.LANCZOS)
+    im = zoom_bg(BGQ, t); im.alpha_composite(fg, (int(OW / 2 - fg.width / 2), QY)); return im
+
+
+def frame_tall(t, im):
     d = ImageDraw.Draw(im)
     # logo trường phía trên avatar: hiện dần + trượt xuống nhẹ
     pg = ease(t / 0.55)
@@ -193,7 +212,7 @@ def sfx():
 
 
 aud = ['-f', 'lavfi', '-i', f'anullsrc=r={SR}:cl=stereo'] if a.silent else ['-i', sfx()]
-p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', *aud,
+p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{OW}x{OH}', '-r', str(FPS), '-i', '-', *aud,
                       '-t', str(a.dur), '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', a.out],
                      stdin=subprocess.PIPE)
 for i in range(int(a.dur * FPS)):
