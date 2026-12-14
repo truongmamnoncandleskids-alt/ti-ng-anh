@@ -292,13 +292,13 @@ class TagLine:
             x += w.width + self.sp
 
 TY = 1300                                   # tag lower-third tối giản kẻ chỉ, căn trái (mẫu đã chốt)
-TX, TH = 150, 225; TTOP = TY - 110
+TX, TH, TXT_X = 0, 225, 90; TTOP = TY - 110
 T0 = TAG[0] + 0.3
-TAGL = [TagLine('Cô Nguyễn Kim Phượng', FT(PF, 54), CREAM, TTOP + 52, T0, step=0.09, dur=0.6, lx=TX + 26),
-        TagLine('THẠC SỸ TÂM LÝ', FT(BB, 25), CHAMP, TTOP + 118, T0 + 0.4, step=0.05, lx=TX + 172),
-        TagLine('Nhà sáng lập Hệ thống Candles Kids', FT('PlayfairVN-600i.ttf', 30), CREAM, TTOP + 172, T0 + 0.55, step=0.04, lx=TX + 26)]
+TAGL = [TagLine('Cô Nguyễn Kim Phượng', FT(PF, 54), CREAM, TTOP + 52, T0, step=0.09, dur=0.6, lx=TXT_X),
+        TagLine('THẠC SỸ TÂM LÝ', FT(BB, 25), CHAMP, TTOP + 118, T0 + 0.4, step=0.05, lx=TXT_X + 146),
+        TagLine('Nhà sáng lập Hệ thống Candles Kids', FT('PlayfairVN-600i.ttf', 30), CREAM, TTOP + 172, T0 + 0.55, step=0.04, lx=TXT_X)]
 _xs = np.arange(W)[None, :].astype(np.float32)
-_PA = (np.clip(1 - (_xs - TX - 560) / 300, 0, 1) * (_xs >= TX))[0]          # nền xanh đậm mờ dần sang phải
+_PA = (np.clip(1 - (_xs - 640) / 320, 0, 1) * (_xs >= TX))[0]          # nền xanh đậm mờ dần sang phải
 
 def diamond(d, cx, cy, r, col):
     d.polygon([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], fill=col)
@@ -312,13 +312,13 @@ def tag_layer(t):
         m = Image.new('L', (W, H)); m.paste(Image.fromarray(np.tile(al, (TH, 1))), (0, TTOP))
         pnl = Image.new('RGBA', (W, H), GREEN + (255,)); pnl.putalpha(m); im.alpha_composite(pnl)
         d = ImageDraw.Draw(im); C = CHAMP + (int(255 * fade),)
-        d.line((TX, TTOP + TH / 2 - TH / 2 * pg, TX, TTOP + TH / 2 + TH / 2 * pg), fill=C, width=4)
-        L = int(300 * pg); d.line((TX, TTOP, TX + L, TTOP), fill=C, width=1); d.line((TX, TTOP + TH, TX + L, TTOP + TH), fill=C, width=1)
+        d.line((TXT_X - 30, TTOP + TH / 2 - (TH / 2 - 28) * pg, TXT_X - 30, TTOP + TH / 2 + (TH / 2 - 28) * pg), fill=C, width=3)
+        L = int(420 * pg); d.line((TX, TTOP, TX + L, TTOP), fill=C, width=1); d.line((TX, TTOP + TH, TX + L, TTOP + TH), fill=C, width=1)
     for l in TAGL: l.draw(im, t, fade)
     pr = ease((t - T0 - 0.3) / 0.5) * fade
     if pr > 0:
         d = ImageDraw.Draw(im); C = CHAMP + (int(255 * fade),); yy = TTOP + 118
-        diamond(d, TX + 34, yy, 5, C); d.line((TX + 46, yy, TX + 46 + int(110 * pr), yy), fill=C, width=1)
+        diamond(d, TXT_X + 8, yy, 5, C); d.line((TXT_X + 20, yy, TXT_X + 20 + int(110 * pr), yy), fill=C, width=1)
     return im
 
 # ------------------------------------------------------------ dựng khung hình
