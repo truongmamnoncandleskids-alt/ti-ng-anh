@@ -3,7 +3,7 @@ Dựng 'Phía sau một cuộc thi giáo viên' — EDIT PAGE SẾP.
 Hook 0–3s (cắt nhanh + text hook, không sub) → tag tên (không bar, 1/3 dưới) → B-roll + sub kem viền xanh,
 highlight nền xanh chữ champagne; 2 cụm 3 khung source ngang kèm tiêu đề. Không logo, không nhạc.
 """
-import os, sys, json, math, wave, subprocess, argparse
+import os, re, sys, json, math, wave, subprocess, argparse
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -40,38 +40,40 @@ def ease_io(p):
 words = [x for s in json.load(open(S + '/words.json')) for x in s['words']]
 iv = next(i for i, x in enumerate(words) if x['w'].strip().startswith('vẫn'))
 CH = [  # (text, số từ trong transcript nếu khác)  — '/' xuống dòng, {…} highlight, None = bỏ
-    ('vẫn tổ chức / {cuộc thi giáo viên}.',), ('Điều này có tạo thêm áp lực / cho các cô không?',),
-    ('Thật ra, mục đích của cô Phượng',), ('không phải tổ chức cuộc thi / để tìm ra ai là người giỏi nhất,',),
-    ('ai là người xứng đáng nhất / để nhận giải thưởng.',), ('Điều mà cô Phượng mong muốn',),
-    ('là tạo ra một khoảng thời gian / để mỗi giáo viên có cơ hội',), ('{nhìn lại chính mình}.',),
-    ('Mình đang làm tốt điều gì, / mình còn hạn chế ở đâu,',),
-    ('có những kiến thức, những phương pháp nào / mình cần {học hỏi} thêm.',),
-    ('Bởi vì trong giáo dục,',), ('nếu chúng ta chỉ hài lòng / với những gì mình đang có,',),
-    ('không tiếp tục / {học hỏi và đổi mới}',), ('thì rất khó để mang đến cho trẻ / những giá trị tốt đẹp hơn.',),
-    ('Có một điều mà cô Phượng / luôn tin rằng,',), ('muốn nuôi dưỡng những đứa trẻ / có {tinh thần học hỏi}',),
-    ('thì chúng ta phải là / những người giáo viên',), ('cũng luôn mang trong mình / {tinh thần học hỏi}.',),
-    ('Muốn trẻ tự tin, bản lĩnh,',), ('dám thử thách / và không ngại sai.',),
-    ('Thì trước hết, người giáo viên / cũng phải là người {dám thay đổi}.',),
-    ('Dám bước ra khỏi vùng an toàn',), ('và không ngừng / hoàn thiện bản thân.',),
-    ('Bởi vì trẻ không chỉ học / từ những gì chúng ta dạy',),
-    ('mà còn học từ chính cách chúng ta sống, / làm việc và ứng xử mỗi ngày.',),
-    ('Người giáo viên chính là / một {tấm gương sáng},',), ('sống động nhất / trong hành trình trưởng thành của trẻ.',),
-    ('Vì vậy, điều mà cô Phượng / mong muốn nhất sau mỗi cuộc thi',),
-    ('không chỉ là những giải thưởng / hay những giáo viên xuất sắc được vinh danh',),
-    ('mà là sau mỗi năm, / đội ngũ Candles Kids',), ('lại có thêm những người giáo viên / trưởng thành hơn, tự tin hơn,',),
-    ('có năng lực và trách nhiệm hơn / với nghề.',), (None, 10),
-    ('Cô Phượng không mong các cô / trở thành những người hoàn hảo.',), ('Cô Phượng chỉ mong mỗi ngày,',),
-    ('mỗi người đều có ý thức trở thành / {phiên bản tốt hơn} của chính mình.',),
-    ('Và đó cũng chính là một trong những / nền tảng mà cô Phượng',), ('muốn xây dựng cho Candles Kids.',),
-    ('Ở Candles Kids, chúng tôi / không chỉ mong muốn', 8), ('các con ngày một trưởng thành hơn,',),
-    ('mà còn mong muốn những người / {đồng hành} cùng các con',), ('ngày càng phát triển hơn.',),
+    ('vẫn tổ chức',), ('{cuộc thi giáo viên}.',), ('Điều này có tạo thêm',), ('{áp lực} cho các cô không?',),
+    ('Thật ra,',), ('{mục đích} của cô Phượng',), ('không phải tổ chức cuộc thi',), ('để tìm ra / ai là {người giỏi nhất},',),
+    ('ai là người / {xứng đáng nhất}',), ('để nhận {giải thưởng}.',), ('Điều mà cô Phượng mong muốn',),
+    ('là tạo ra / một {khoảng thời gian}',), ('để mỗi giáo viên / có cơ hội',), ('{nhìn lại chính mình}.',),
+    ('Mình đang {làm tốt} điều gì,',), ('mình còn {hạn chế} ở đâu,',), ('có những {kiến thức},',), ('những {phương pháp} nào',),
+    ('mình cần {học hỏi} thêm.',), ('Bởi vì trong {giáo dục},',), ('nếu chúng ta / chỉ {hài lòng}',), ('với những gì / mình đang có,',),
+    ('không tiếp tục',), ('{học hỏi và đổi mới}',), ('thì rất khó / để mang đến cho trẻ',), ('những {giá trị tốt đẹp} hơn.',),
+    ('Có một điều / mà cô Phượng',), ('luôn {tin rằng},',), ('muốn nuôi dưỡng / những đứa trẻ',), ('có {tinh thần học hỏi}',),
+    ('thì chúng ta phải là',), ('những người giáo viên',), ('cũng luôn mang trong mình',), ('{tinh thần học hỏi}.',),
+    ('Muốn trẻ {tự tin, bản lĩnh},',), ('{dám thử thách}',), ('và {không ngại sai}.',), ('Thì trước hết,',),
+    ('người giáo viên / cũng phải là người',), ('{dám thay đổi}.',), ('Dám bước ra khỏi / {vùng an toàn}',),
+    ('và {không ngừng} / hoàn thiện bản thân.',), ('Bởi vì trẻ / không chỉ học',), ('từ những gì / chúng ta dạy',),
+    ('mà còn học / từ {chính cách} chúng ta sống,',), ('làm việc và ứng xử / mỗi ngày.',), ('Người giáo viên chính là',),
+    ('một {tấm gương sáng},',), ('{sống động} nhất',), ('trong hành trình / {trưởng thành} của trẻ.',),
+    ('Vì vậy, / điều mà cô Phượng',), ('{mong muốn nhất} / sau mỗi cuộc thi',), ('không chỉ là / những {giải thưởng}',),
+    ('hay những giáo viên / {xuất sắc} được vinh danh',), ('mà là sau mỗi năm,',), ('đội ngũ {Candles Kids}',),
+    ('lại có thêm / những người giáo viên',), ('{trưởng thành hơn},',), ('{tự tin hơn},',), ('có {năng lực} / và {trách nhiệm} hơn',),
+    ('với nghề.',), (None, 11),
+    ('Cô Phượng không mong',), ('các cô trở thành / những {người hoàn hảo}.',), ('Cô Phượng chỉ mong',), ('{mỗi ngày}, mỗi người',),
+    ('đều có ý thức trở thành',), ('{phiên bản tốt hơn}',), ('của chính mình.',), ('Và đó cũng chính là',),
+    ('một trong những {nền tảng}',), ('mà cô Phượng / muốn xây dựng',), ('cho {Candles Kids}.',), ('Ở {Candles Kids},', 2),
+    ('chúng tôi không chỉ / mong muốn',), ('các con ngày một / {trưởng thành hơn},',), ('mà còn mong muốn',),
+    ('những người {đồng hành}',), ('cùng các con',), ('ngày càng {phát triển hơn}.',),
 ]
-import re
 CH = [(re.sub(r'\}([.,?!]+)', r'\1}', c[0]),) + tuple(c[1:]) if c[0] else c for c in CH]
 SUBS = []; i = iv
 for c in CH:
     txt = c[0]; n = c[1] if len(c) > 1 else len(txt.replace('/', ' ').split())
     ws = words[i:i + n]; i += n
+    if txt and os.environ.get('CHK'):
+        import unicodedata
+        nz = lambda z: re.sub(r'[^\w ]', '', z.lower())
+        a1 = nz(txt.replace('/', ' ').replace('{', '').replace('}', '')).split(); b1 = nz(' '.join(x['w'] for x in ws)).split()
+        if a1 != b1: print('MISMATCH', a1, b1)
     if txt is None: continue
     s0 = ws[0]['s']; e0 = ws[-1]['e']
     if CUT[0] < s0 < CUT[1]: s0 = CUT[1] + 0.03
@@ -82,7 +84,7 @@ for k in range(len(SUBS) - 1):          # giữ sub tới câu sau nếu khoản
 SUBS[-1][1] += 0.3
 assert SUBS[0][0] > TAG[1] - 0.2, SUBS[0]
 
-SUBF, SUBS_SZ = FT(BB, 56), 56
+SUBF, SUBS_SZ = FT(BX, 74), 74
 def render_sub(txt):
     lines = [l.strip() for l in txt.split('/')]
     f = SUBF; d0 = ImageDraw.Draw(Image.new('L', (8, 8)))
@@ -97,11 +99,11 @@ def render_sub(txt):
     for l in lines:
         segs = parse(l); wd = sum(d0.textlength(t, font=f) + (28 if h else 0) for t, h in segs)
         rows.append((segs, wd))
-    fs = 56
-    while max(w for _, w in rows) > 960 and fs > 40:      # co chữ nếu dòng quá dài
-        fs -= 2; f = FT(BB, fs)
+    fs = 74
+    while max(w for _, w in rows) > 900 and fs > 52:      # co chữ nếu dòng quá dài
+        fs -= 2; f = FT(BX, fs)
         rows = [(s, sum(d0.textlength(t, font=f) + (28 if h else 0) for t, h in s)) for s, _ in rows]
-    lh = int(fs * 1.42); im = Image.new('RGBA', (W, lh * len(rows) + 30)); d = ImageDraw.Draw(im)
+    lh = int(fs * 1.38); im = Image.new('RGBA', (W, lh * len(rows) + 30)); d = ImageDraw.Draw(im)
     for r, (segs, wd) in enumerate(rows):
         x = (W - wd) / 2; y = 12 + r * lh
         for t, h in segs:
@@ -111,7 +113,7 @@ def render_sub(txt):
                 d.text((x + 14, y), t, font=f, fill=CHAMP)
                 x += tw + 28
             else:
-                d.text((x, y), t, font=f, fill=CREAM, stroke_width=6, stroke_fill=GREEN)
+                d.text((x, y), t, font=f, fill=CREAM, stroke_width=8, stroke_fill=GREEN)
                 x += tw
     sh = im.getchannel('A').filter(ImageFilter.GaussianBlur(6)).point(lambda v: int(v * 0.35))
     out = Image.new('RGBA', im.size, (0, 0, 0, 0)); shadow = Image.new('RGBA', im.size, (0, 0, 0, 255)); shadow.putalpha(sh)
@@ -153,13 +155,13 @@ class Clip:
 
 
 LAND = {5: 100, 6: 120, 7: 120, 4: 60, 9: 120, 10: 120}      # hàng bắt đầu crop 420 trong vùng 1080x608
-PANEL_H, PANEL_Y = 420, (330, 770, 1210)
+PANEL_H, PANEL_Y = 330, (400, 745, 1090)
 
 class Trip:
     """3 khung source ngang xếp dọc trên nền xanh + tiêu đề champagne."""
     def __init__(self, ns, title, dur):
         self.dur = dur; self.title = title
-        self.cl = [Clip(n, 0.2, dur, size=(W, PANEL_H), crop=f'1080:{PANEL_H}:0:{656 + LAND[n]}', zoom=(1.0, 1.04)) for n in ns]
+        self.cl = [Clip(n, 0.2, dur, size=(W, PANEL_H), crop=f'1080:{PANEL_H}:0:{656 + LAND[n] + 45}', zoom=(1.0, 1.04)) for n in ns]
         y, x = np.mgrid[0:H, 0:W]; r = np.sqrt(((x - W / 2) / W) ** 2 + ((y - H * 0.45) / H) ** 2)
         k = np.clip(1 - r * 1.5, 0, 1)[..., None]
         self.bg = np.clip(np.array(GREEN) * (0.78 + 0.38 * k), 0, 255).astype(np.uint8)
@@ -190,8 +192,8 @@ class Trip:
         pt = ease((lt - 0.05) / 0.6)
         if pt > 0:
             t2 = self.tim.copy(); t2.putalpha(t2.getchannel('A').point(lambda v: int(v * pt)))
-            im.alpha_composite(t2, (0, 175 + int(24 * (1 - pt))))
-            L = int(220 * pt); d.line((W / 2 - L / 2, 300, W / 2 + L / 2, 300), fill=CHAMP + (255,), width=3)
+            im.alpha_composite(t2, (0, 245 + int(24 * (1 - pt))))
+            L = int(220 * pt); d.line((W / 2 - L / 2, 372, W / 2 + L / 2, 372), fill=CHAMP + (255,), width=3)
         return np.array(im.convert('RGB'))
     def close(self):
         for c in self.cl: c.close()
@@ -199,29 +201,29 @@ class Trip:
 
 # shot list: (thời gian gốc bắt đầu, source | ('trip', [..], tiêu đề), in-point)
 PLAN = [
-    (11.97, 14, 0.0), (14.60, 29, 0.0), (16.60, 31, 0.3),
+    (11.97, 14, 0.0), (14.60, 29, 0.0), (16.60, 30, 0.6),
     (18.75, 19, 0.0), (21.00, 20, 0.0),
-    (24.43, 24, 0.0), (26.60, 21, 0.3), (28.80, 22, 0.3),
+    (24.43, 24, 0.0), (26.60, 21, 0.3, 1470), (28.80, 22, 0.3),
     (31.00, ('trip', [5, 6, 7], 'HỌC HỎI & ĐỔI MỚI'), 0),
     (36.97, 23, 0.0), (38.90, 30, 0.0),
     (41.00, 18, 0.0), (43.50, 25, 0.0), (46.00, 26, 0.0),
     (49.97, 13, 0.0), (53.21, ('trip', [9, 4, 10], 'DÁM THAY ĐỔI'), 0),
     (57.80, 15, 0.0),
     (60.40, 1, 0.0), (63.27, 2, 0.3), (65.40, 12, 0.0),
-    (67.33, 27, 0.0), (69.90, 28, 0.0),
-    (73.93, 11, 0.0), (77.13, 16, 0.0), (79.20, 17, 0.2), (80.87, 32, 0.0), (84.70, 21, 3.6),
-    (94.12, 22, 3.2), (96.61, 23, 2.0), (99.10, 20, 1.2),
-    (101.57, 14, 2.4), (104.10, 32, 1.8),
+    (67.33, 18, 1.0), (69.90, 28, 0.0),
+    (73.93, 11, 0.0), (77.13, 16, 0.0), (79.20, 17, 0.2), (80.87, 13, 1.2), (84.70, 21, 3.6, 1470),
+    (94.12, 22, 3.2), (96.61, 23, 2.0), (99.10, 25, 0.3),
+    (101.57, 14, 2.4), (104.10, 12, 0.2),
 ]
 SHOTS = []
-for j, (t, s, tin) in enumerate(PLAN):
+for j, (t, s, tin, *sy) in enumerate(PLAN):
     a0 = m(t); a1 = m(PLAN[j + 1][0]) if j + 1 < len(PLAN) else BLACK[1]
     if j == 0: a0 = BLACK[0]
-    SHOTS.append([a0, a1, s, tin])
+    SHOTS.append([a0, a1, s, tin, sy[0] if sy else None])
 XF = 0.28                                   # crossfade giữa các shot
 
 # hook: cắt nhanh, ưu tiên áo đỏ
-HOOK = [(32, 0.4), (20, 0.5), (16, 0.6), (21, 1.5), (17, 0.4), (29, 0.3), (22, 1.0), (13, 0.5), (15, 0.2), (30, 0.3)]
+HOOK = [(32, 0.4), (13, 0.5), (30, 0.3), (21, 1.2), (20, 2.4), (14, 0.8), (30, 1.3), (32, 2.5), (28, 0.5), (12, 0.3)]
 HK = HOOK_END / len(HOOK)
 
 def make(sh, dur):
@@ -230,23 +232,40 @@ def make(sh, dur):
     return Clip(s, tin, dur)
 
 # ------------------------------------------------------------ hook text & tag
+def gold_text(t, f, track=0):
+    d0 = ImageDraw.Draw(Image.new('L', (8, 8))); asc, desc = f.getmetrics()
+    tw = int(sum(d0.textlength(c, font=f) for c in t) + track * (len(t) - 1)) + 20; th = asc + desc + 20
+    m = Image.new('L', (tw, th)); d = ImageDraw.Draw(m); x = 10
+    for c in t: d.text((x, 10), c, font=f, fill=255); x += d0.textlength(c, font=f) + track
+    yy = np.linspace(0, 1, th)[:, None]
+    top, mid, bot = np.array([246, 226, 168]), np.array(CHAMP), np.array([150, 112, 52])
+    g = np.where(yy < 0.5, top + (mid - top) * (yy / 0.5), mid + (bot - mid) * ((yy - 0.5) / 0.5))
+    rgb = np.broadcast_to(g.reshape(th, 1, 3), (th, tw, 3)).astype(np.uint8)
+    o = Image.fromarray(rgb).convert('RGBA'); o.putalpha(m)
+    sh = Image.new('RGBA', (tw + 40, th + 40), (2, 28, 22, 0)); a = Image.new('L', sh.size); a.paste(m, (20, 26))
+    sh.putalpha(a.filter(ImageFilter.GaussianBlur(9)).point(lambda v: int(v * 0.75)))
+    sh.alpha_composite(o, (20, 20)); return sh
+
 def hook_layer():
-    im = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(im)
-    # dải gradient xanh phía trên để chữ nổi (không phủ mặt – mặt các shot hook nằm dưới y≈600)
-    g = np.zeros((H, W), np.float32); yy = np.arange(H)[:, None]
-    g[:] = np.clip(1 - (yy - 120) / 640, 0, 1) ** 1.3 * 0.82
+    im = Image.new('RGBA', (W, H))
+    # gradient xanh trên + dưới đồng bộ màu (mặt các shot hook nằm dưới y≈850)
+    yy = np.arange(H)[:, None].astype(np.float32)
+    g = np.where(yy < 600, 0.94, np.clip(1 - (yy - 600) / 420, 0, 1) ** 1.2 * 0.94) + np.clip((yy - 1380) / 540, 0, 1) ** 1.4 * 0.8
+    g = np.broadcast_to(np.clip(g, 0, 1), (H, W))
     band = np.dstack([np.full((H, W), c, np.uint8) for c in GREEN] + [(g * 255).astype(np.uint8)])
     im.alpha_composite(Image.fromarray(band, 'RGBA'))
-    f1, f2 = FT(PF, 88), FT(PF, 96)
-    def ctext(y, t, f, col):
-        tw = d.textlength(t, font=f); d.text(((W - tw) / 2, y), t, font=f, fill=col, stroke_width=2, stroke_fill=GREEN)
-    ctext(215, 'PHÍA SAU MỘT', f1, CREAM)
-    t = 'CUỘC THI GIÁO VIÊN'; tw = d.textlength(t, font=f2); x = (W - tw) / 2
-    d.rounded_rectangle((x - 26, 333, x + tw + 26, 333 + 128), 18, fill=GREEN + (250,), outline=CHAMP + (255,), width=3)
-    d.text((x, 340), t, font=f2, fill=CHAMP)
-    ctext(482, 'LÀ ĐIỀU GÌ?', f1, CREAM)
+    def place(o, y):
+        if o.width - 40 > 900: o = o.resize((int(o.width * 920 / (o.width - 40)), int(o.height * 920 / (o.width - 40))), Image.LANCZOS)
+        im.alpha_composite(o, (int((W - o.width) / 2), y)); return o
+    place(gold_text('Phía sau một', FT('PlayfairVN-600i.ttf', 92)), 235)
+    place(gold_text('CUỘC THI', FT(PF, 168)), 325)
+    place(gold_text('GIÁO VIÊN', FT(PF, 168)), 500)
+    q = gold_text('LÀ ĐIỀU GÌ?', FT(PF, 72), track=6); o = place(q, 692)
+    d = ImageDraw.Draw(im); cy = 692 + o.height / 2 - 4; x0 = (W - o.width) / 2 + 14; x1 = (W + o.width) / 2 - 14
+    d.line((max(90, x0 - 150), cy, x0 - 4, cy), fill=CHAMP + (255,), width=3); d.line((x1 + 4, cy, min(W - 90, x1 + 150), cy), fill=CHAMP + (255,), width=3)
     return im
 HOOKIMG = hook_layer()
+HSHIFT = 320
 
 class TagLine:
     def __init__(self, txt, font, col, cy, t0, step=0.07, dur=0.55):
@@ -256,7 +275,7 @@ class TagLine:
         for w in txt.split(' '):
             ww = int(d0.textlength(w, font=font)) + 8
             im = Image.new('RGBA', (ww, self.h)); d = ImageDraw.Draw(im)
-            d.text((4, 7), w, font=font, fill=col, stroke_width=3, stroke_fill=GREEN)
+            d.text((4, 7), w, font=font, fill=col)
             self.words.append(im)
         self.total = sum(w.width for w in self.words) + self.sp * (len(self.words) - 1)
     def draw(self, im, t, fade=1.0):
@@ -272,24 +291,28 @@ class TagLine:
                     im.alpha_composite(piece, (int(x), top + off))
             x += w.width + self.sp
 
-TY = 1290                                   # 1/3 dưới khung, dưới mặt (mặt y≈660–820)
-T0 = TAG[0] + 0.1
-TAGL = [TagLine('NGUYỄN KIM PHƯỢNG', FT(BX, 70), CREAM, TY, T0, step=0.1, dur=0.6),
-        TagLine('Thạc sỹ Tâm lý', FT(BB, 54), CHAMP, TY + 100, T0 + 0.35),
-        TagLine('Nhà sáng lập Hệ thống Trường Mầm Non Candles Kids', FT(BS, 33), CREAM, TY + 166, T0 + 0.55, step=0.035)]
+TY = 1290                                   # tâm thẻ, 1/3 dưới khung (mặt y≈660–820)
+RED = (0xB8, 0x1C, 0x18)
+T0 = TAG[0] + 0.25
+TAGL = [TagLine('Cô Nguyễn Kim Phượng', FT(BB, 66), CREAM, TY - 62, T0, step=0.09, dur=0.6),
+        TagLine('Thạc sỹ Tâm lý', FT(BB, 40), CHAMP, TY + 32, T0 + 0.35),
+        TagLine('Nhà sáng lập Hệ thống Trường Mầm Non Candles Kids', FT(BS, 31), CHAMP, TY + 86, T0 + 0.5, step=0.03)]
+CW, CHH = 900, 270                          # thẻ đỏ đậm viền champagne (trong vùng an toàn x 90–990)
 
 def tag_layer(t):
     im = Image.new('RGBA', (W, H)); fade = 1 - ease_io((t - (TAG[1] - 0.35)) / 0.35)
-    # bóng mềm sau chữ (không phải thanh bar) để đọc rõ trên nền áo
-    pg = ease((t - TAG[0]) / 0.4) * fade
+    pg = ease((t - TAG[0]) / 0.45)
     if pg > 0:
-        sh = Image.new('L', (W, 380)); ImageDraw.Draw(sh).ellipse((140, 60, W - 140, 330), fill=int(120 * pg))
-        sh = sh.filter(ImageFilter.GaussianBlur(60)); dark = Image.new('RGBA', (W, 380), (3, 30, 24, 255)); dark.putalpha(sh)
-        im.alpha_composite(dark, (0, TY - 120))
+        cw = int(CW * (0.86 + 0.14 * pg)); x0 = (W - cw) // 2; y0 = TY - CHH // 2 + int(18 * (1 - pg))
+        card = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(card)
+        sh = Image.new('L', (W, H)); ImageDraw.Draw(sh).rounded_rectangle((x0, y0 + 10, x0 + cw, y0 + CHH + 10), 22, fill=int(110 * pg * fade))
+        dark = Image.new('RGBA', (W, H), (40, 6, 6, 255)); dark.putalpha(sh.filter(ImageFilter.GaussianBlur(14))); im.alpha_composite(dark)
+        d.rounded_rectangle((x0, y0, x0 + cw, y0 + CHH), 22, fill=RED + (int(240 * pg * fade),), outline=CHAMP + (int(255 * pg * fade),), width=3)
+        im.alpha_composite(card)
     for l in TAGL: l.draw(im, t, fade)
     pr = ease((t - T0 - 0.3) / 0.6) * fade
     if pr > 0:
-        d = ImageDraw.Draw(im); L = int(300 * pr); d.line((W / 2 - L / 2, TY + 50, W / 2 + L / 2, TY + 50), fill=CHAMP + (int(255 * fade),), width=3)
+        d = ImageDraw.Draw(im); L = int(280 * pr); d.line((W / 2 - L / 2, TY - 8, W / 2 + L / 2, TY - 8), fill=CHAMP + (int(255 * fade),), width=3)
     return im
 
 # ------------------------------------------------------------ dựng khung hình
@@ -299,6 +322,10 @@ def aroll_reader():
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', S + '/dl/thoai.mp4', '-filter_complex', flt, '-map', '[v]',
                           '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE, bufsize=10 ** 8)
     return p
+
+_yy = np.arange(H)[:, None].astype(np.float32)
+_g = np.clip((_yy - 1050) / 870, 0, 1) ** 1.5 * 0.6
+BOTTOM = Image.fromarray(np.dstack([np.full((H, W), c, np.uint8) for c in GREEN] + [np.broadcast_to(_g * 255, (H, W)).astype(np.uint8)]), 'RGBA')
 
 def comp(base, layer):
     if layer is None: return base
@@ -311,9 +338,9 @@ def sub_at(t):
     return None, 0
 
 def in_trip(t):
-    for a0, a1, s, _ in SHOTS:
-        if a0 <= t < a1 and isinstance(s, tuple): return True
-    return False
+    for a0, a1, s, _, sy in SHOTS:
+        if a0 <= t < a1: return 1515 if isinstance(s, tuple) else sy
+    return None
 
 def render(out, t0, t1, frames=None):
     N0 = int(round(t0 * FPS)); N1 = N0 + 1 if frames else int(round((t1 or DUR) * FPS))
@@ -340,6 +367,7 @@ def render(out, t0, t1, frames=None):
                 live[key] = Clip(HOOK[k][0], HOOK[k][1], HK, zoom=(1.12, 1.0))
             for kk in [x for x in live if x[0] == 'h' and x[1] < k]: live.pop(kk).close()
             fr = live[key].get(lt)
+            sf = np.empty_like(fr); sf[:] = np.array(GREEN, np.uint8) * 0.8; sf[HSHIFT:] = fr[:-HSHIFT]; fr = sf   # đẩy hình xuống, chừa đầu khung cho chữ hook
             if t > HOOK_END - 0.12:              # nháy về A-roll
                 a = (t - (HOOK_END - 0.12)) / 0.12; fr = (fr * (1 - a) + base * a).astype(np.uint8)
         else:
@@ -372,11 +400,14 @@ def render(out, t0, t1, frames=None):
             k, p = sub_at(t)
             if k is not None:
                 si = SUBIMG[k]; lay = Image.new('RGBA', (W, H))
-                cy = 1700 if in_trip(t) else 1480
+                cy = in_trip(t) or 1250
                 y = int(cy - si.height / 2 + 14 * (1 - p))
                 s2 = si if p >= 1 else si.copy()
                 if p < 1: s2.putalpha(si.getchannel('A').point(lambda v: int(v * p)))
                 lay.alpha_composite(s2, (0, y))
+        if t >= HOOK_END:
+            if lay is None: lay = BOTTOM
+            else: l2 = BOTTOM.copy(); l2.alpha_composite(lay); lay = l2
         fr = comp(np.ascontiguousarray(fr), lay)
         if frames is not None:
             Image.fromarray(fr).save(f'{out}_{t:06.2f}.jpg', quality=88)
@@ -411,7 +442,7 @@ def audio(out):
     add(thump(0.16), 0.0); add(swish(0.4, 0.08), 0.0)
     for k in range(1, len(HOOK)): add(swish(0.18, 0.035), k * HK - 0.06)
     add(swish(0.4, 0.06), HOOK_END - 0.2); add(chime(0.07), TAG[0] + 0.1)
-    for a0, a1, s, _ in SHOTS:
+    for a0, a1, s, _, _ in SHOTS:
         if isinstance(s, tuple): add(swish(0.5, 0.07), a0 - 0.25)
     v = np.clip(v, -1, 1)
     o = wave.open(out, 'wb'); o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR)

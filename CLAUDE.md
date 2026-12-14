@@ -3,5 +3,5 @@
 - Trả lời bằng tiếng Việt.
 - Mọi việc edit / dựng / visual / outtro cho video của **cô Phượng (kênh C Phượng, "page sếp")** → dùng skill **EDIT PAGE SẾP** tại `.claude/skills/edit-page-sep/SKILL.md` và tuân thủ tuyệt đối: bảng màu #064B3D / #C6A45B / #F4F0E6 / #26312D, font Playfair (tiêu đề) + Be Vietnam Pro (phụ đề), phụ đề ≤ 2 dòng, outtro chung 5s (`scripts/outro.py`, ảnh avatar_phuong_outro.jpg).
 - Thông tin nhân vật: Nguyễn Kim Phượng — Thạc sỹ Tâm lý — Nhà sáng lập Hệ thống Trường Mầm Non Candles Kids.
-- Mặc định: không logo & không nhạc nền trong thân video; tag tên chỉ chữ (không bar) ở 1/3 dưới; sub kem viền xanh, highlight khung xanh chữ champagne; ưu tiên source áo đỏ; source ngang ghép 3 khung kèm tiêu đề (chi tiết mục 5b của skill).
+- Mặc định: không logo & không nhạc nền trong thân video; hook chữ vàng ánh kim theo mẫu; tag tên thẻ đỏ đậm #B81C18 viền champagne ở 1/3 dưới; sub to, nhịp ngắn, cao (y≈1250), kem viền xanh, highlight nhiều từ khóa (khung xanh chữ champagne); mọi chữ trong vùng an toàn; ưu tiên source áo đỏ; source ngang ghép 3 khung kèm tiêu đề (chi tiết mục 5b của skill).
 - Luôn: không chồng chữ/hình lên mặt (đặc biệt mặt bé), không filter/grain/vignette, hook hiện ngay từ giây 0, không chạy phụ đề khi tag tên đang hiện.

@@ -53,22 +53,23 @@ Chi tiết trang phục, bối cảnh, góc máy, cấu trúc từng trụ cột
 
 **Khung hình:** dọc 9:16, xuất 1080×1920, giữ fps gốc (25/30). Vùng an toàn: không sát mép (≥ 60 px), tránh cột nút tương tác bên phải (~x > 960) và vùng caption nền tảng phía dưới (~y > 1600).
 
-**Hook (0–3 s):** hiện ngay từ khung đầu, đọc rõ, có nghĩa độc lập; câu hỏi / quan điểm trái chiều / khoảnh khắc đáng chú ý. Chữ hook NGẮN hơn lời thoại. Không mở bằng lời chào, chức danh hay logo động. Hook dùng Playfair 800 trắng kem, 1–2 từ khóa vàng champagne, có thể đặt trên nền xanh lá đậm bán trong suốt.
+**Hook (0–3 s):** (kiểu chuẩn xem 5b) hiện ngay từ khung đầu, đọc rõ, có nghĩa độc lập; câu hỏi / quan điểm trái chiều / khoảnh khắc đáng chú ý. Chữ hook NGẮN hơn lời thoại. Không mở bằng lời chào, chức danh hay logo động. Hook dùng Playfair (600i + 800) chữ vàng ánh kim trên gradient xanh lá đậm.
 
-**Tag tên (sau hook):** tên (Playfair 800, trắng kem) + "Thạc sỹ Tâm lý" (Playfair 600i, champagne) + chức danh (Be Vietnam Pro SemiBold, kem) — hiện dạng CHỈ CHỮ, không thẻ/bar (xem 5b). **Không chạy phụ đề trong lúc tag tên hiện.** Không che mặt.
+**Tag tên (sau hook):** tên + "Thạc sỹ Tâm lý" + chức danh — dạng thẻ đỏ đậm #B81C18 viền champagne (xem 5b). **Không chạy phụ đề trong lúc tag tên hiện.** Không che mặt.
 
 **Phụ đề:**
-- Be Vietnam Pro Bold, trắng kem viền xanh lá đậm; từ khóa nhấn = khung xanh lá đậm chữ vàng champagne (xem 5b).
+- Be Vietnam Pro ExtraBold, trắng kem viền xanh lá đậm; từ khóa nhấn = khung xanh lá đậm chữ vàng champagne (xem 5b).
 - Tối đa **2 dòng**, ngắt theo nhịp nói tự nhiên (không cắt giữa cụm từ).
 - Nền tối bán trong suốt CHỈ khi nền hình rối; không thanh đen đặc.
-- Vị trí: khoảng y ≈ 1420–1540 (trong vùng an toàn), **không che miệng, mắt, mặt** hay hành động quan trọng.
+- Vị trí: tâm y ≈ 1250 (xem 5b) (trong vùng an toàn), **không che miệng, mắt, mặt** hay hành động quan trọng.
 - Soát chính tả, tên riêng, thuật ngữ theo đúng lời thoại (dùng whisper word timestamps rồi đối chiếu kịch bản).
 
 ### 5b. Sở thích đã chốt của người dùng (áp dụng mặc định, trừ khi được yêu cầu khác)
 - **Không logo** trong suốt thân video (logo chỉ có ở outtro chung). **Không nhạc nền** trong thân video — chỉ giọng + SFX nhẹ (hook, tag, chuyển cảnh).
-- **Hook 0–3 s:** text hook (Playfair 800, kem; cụm khóa trong khung xanh viền champagne, chữ champagne) hiện đủ từ khung 0, đặt vùng trên (y ≈ 200–620) với dải gradient xanh từ mép trên; **không sub trong 3 s hook**. Visual hook = nhịp cắt nhanh (~0.3 s/cảnh, zoom-punch nhẹ), ưu tiên source có áo đỏ; giọng thoại vẫn chạy bên dưới.
-- **Tag tên:** ngay sau hook, **chỉ chữ – KHÔNG thanh bar/thẻ nền** (chỉ bóng mềm mờ phía sau để đọc rõ), cố định ở 1/3 dưới khung (y ≈ 1290), màu theo outtro: NGUYỄN KIM PHƯỢNG (kem, ExtraBold) → kẻ champagne → Thạc sỹ Tâm lý (champagne) → chức danh (kem); hiệu ứng "Doanh nghiệp". Không sub khi tag hiện.
-- **Phụ đề:** Be Vietnam Pro Bold, **trắng kem #F4F0E6, viền xanh lá đậm #064B3D**; **highlight = khung nền xanh lá đậm, chữ vàng champagne #C6A45B** (vibe outtro); y tâm ≈ 1480 (trên cảnh 3 khung: ≈ 1700). Kiểm tra mặt người trong vùng sub (haar cascade) — source nào có mặt trong vùng y 1330–1600 thì không dùng lúc có sub.
+- **Vùng an toàn cho MỌI chữ:** chữ nằm trong x 90–990, y 220–1600 (tránh UI trên/dưới & cột nút phải). Không chữ nào sát mép.
+- **Hook 0–3 s (theo mẫu "Học thạc sỹ – Tuổi U50 khó hay dễ?"):** dòng nhỏ Playfair 600i nghiêng → 2 dòng Playfair 800 IN HOA cỡ lớn → dòng phụ chữ giãn kèm gạch champagne 2 bên; tất cả **chữ vàng ánh kim** (gradient vàng sáng → champagne → vàng đậm, bóng mềm), không khung. Đặt nửa trên trên nền gradient xanh đậm; **gradient phía dưới cùng màu xanh** cho đồng bộ. Hình hook dịch xuống ~320 px để mặt người nằm dưới chữ. Hiện đủ từ khung 0, **không sub**. Visual = cắt nhanh ~0.3 s/cảnh, zoom-punch nhẹ, ưu tiên áo đỏ, tránh cảnh có logo trên tường.
+- **Tag tên:** thẻ bo góc **nền đỏ đậm #B81C18, viền champagne mảnh** (rộng ≤ 900), 1/3 dưới khung (tâm y ≈ 1290): "Cô Nguyễn Kim Phượng" (Be Vietnam Pro Bold, kem) → kẻ champagne → Thạc sỹ Tâm lý (champagne) → Nhà sáng lập Hệ thống Trường Mầm Non Candles Kids (champagne). Chữ hiện kiểu "Doanh nghiệp". Không sub khi tag hiện.
+- **Phụ đề:** Be Vietnam Pro ExtraBold ~74 px, **trắng kem #F4F0E6 viền xanh lá đậm #064B3D** (stroke 8); **nhịp ngắn** (2–6 từ/cụm, ưu tiên 1 dòng, tối đa 2); **highlight nhiều từ khóa** (gần như mỗi cụm 1 từ khóa) = khung xanh lá đậm, chữ vàng champagne #C6A45B. Vị trí **cao**: tâm y ≈ 1250 (cảnh 3 khung: ≈ 1515; cảnh có mặt ở vùng 1130–1380: hạ xuống ≈ 1470). Thân video có gradient xanh nhẹ từ y≈1050 xuống đáy (đồng bộ với hook).
 - **Source ngang:** ghép **3 khung xếp dọc** trên nền xanh + tiêu đề Playfair champagne phía trên (ví dụ "HỌC HỎI & ĐỔI MỚI"), khung trượt vào so le, kẻ champagne giữa các khung.
 - **B-roll** chọn theo nội dung lời thoại, chuyển cảnh mờ ~0.28 s, Ken Burns nhẹ (zoom 1.0→1.06). Cắt câu vấp/lặp, đoạn nói ngoài lề.
 - Mẫu pipeline đầy đủ theo các quy tắc trên: `scripts/reference_build_v11.py`.
