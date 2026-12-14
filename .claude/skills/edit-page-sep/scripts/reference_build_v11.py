@@ -21,10 +21,23 @@ ap.add_argument('--t0', type=float, default=0); ap.add_argument('--t1', type=flo
 A = ap.parse_args()
 
 # ------------------------------------------------------------ cắt thoại
-CUT = (88.40, 94.12)                      # câu vấp "Tôi không mong…" + đoạn đếm "2, 3"
-CL = CUT[1] - CUT[0]
+CUTS = [(72.78, 74.15),                    # tiếng nói nền "2, 3" (1:13)
+        (88.40, 94.12)]                    # câu vấp "Tôi không mong…" + đoạn đếm "2, 3"
 def m(t):                                  # thời gian gốc → timeline mới
-    return t if t <= CUT[0] else (CUT[0] if t < CUT[1] else t - CL)
+    off = 0.0
+    for a0, a1 in CUTS:
+        if t >= a1: off += a1 - a0
+        elif t > a0: return a0 - off
+    return t - off
+def inv(tn):                               # timeline mới → thời gian gốc
+    o = tn
+    for a0, a1 in CUTS:
+        if o >= a0: o += a1 - a0
+    return o
+def keeps():
+    k, t = [], 0.0
+    for a0, a1 in CUTS: k.append((t, a0)); t = a1
+    k.append((t, ORIG_DUR)); return k
 ORIG_DUR = 123.04
 DUR = round(m(ORIG_DUR), 3)
 BLACK = (11.967, m(106.62))               # vùng đen cần phủ B-roll
@@ -76,7 +89,8 @@ for c in CH:
         if a1 != b1: print('MISMATCH', a1, b1)
     if txt is None: continue
     s0 = ws[0]['s']; e0 = ws[-1]['e']
-    if CUT[0] < s0 < CUT[1]: s0 = CUT[1] + 0.03
+    for a0, a1 in CUTS:
+        if a0 < s0 < a1: s0 = a1 + 0.03
     SUBS.append([m(s0) - 0.05, m(e0), txt])
 for k in range(len(SUBS) - 1):          # giữ sub tới câu sau nếu khoảng nghỉ ngắn
     if SUBS[k + 1][0] - SUBS[k][1] < 0.7: SUBS[k][1] = SUBS[k + 1][0]
@@ -323,8 +337,9 @@ def tag_layer(t):
 
 # ------------------------------------------------------------ dựng khung hình
 def aroll_reader():
-    flt = (f"[0:v]trim=0:{CUT[0]},setpts=PTS-STARTPTS[a];[0:v]trim={CUT[1]}:{ORIG_DUR},setpts=PTS-STARTPTS[b];"
-           f"[a][b]concat=n=2:v=1:a=0,fps={FPS}[v]")
+    K_ = keeps()
+    flt = ''.join(f"[0:v]trim={a}:{b},setpts=PTS-STARTPTS[s{i}];" for i, (a, b) in enumerate(K_)) + \
+          ''.join(f"[s{i}]" for i in range(len(K_))) + f"concat=n={len(K_)}:v=1:a=0,fps={FPS}[v]"
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', S + '/dl/thoai.mp4', '-filter_complex', flt, '-map', '[v]',
                           '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE, bufsize=10 ** 8)
     return p
@@ -353,7 +368,7 @@ def render(out, t0, t1, frames=None):
     fsz = W * H * 3
     if N0 == 0: ar = aroll_reader()
     else:
-        o = t0 if t0 <= CUT[0] else t0 + CL
+        o = inv(t0)
         ar = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', str(o), '-i', S + '/dl/thoai.mp4', '-vf', f'fps={FPS}',
                                '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE, bufsize=10 ** 8)
     live = {}
@@ -427,10 +442,13 @@ def render(out, t0, t1, frames=None):
 # ------------------------------------------------------------ âm thanh
 def audio(out):
     w = wave.open(S + '/voice.wav'); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, 2).astype(np.float32) / 32768
-    i0, i1 = int(CUT[0] * SR), int(CUT[1] * SR); f = int(0.03 * SR)
-    x = a[:i0].copy(); y = a[i1:].copy(); r = np.linspace(0, 1, f)[:, None]
-    x[-f:] *= 1 - r; y[:f] *= r
-    v = np.concatenate([x, y])
+    f = int(0.03 * SR); r = np.linspace(0, 1, f)[:, None]; parts = []
+    for a0, a1 in keeps():
+        x = a[int(a0 * SR):int(a1 * SR)].copy()
+        if a0 > 0: x[:f] *= r
+        if a1 < ORIG_DUR: x[-f:] *= 1 - r
+        parts.append(x)
+    v = np.concatenate(parts)
     rng = np.random.default_rng(3)
     def swish(d=0.45, g=0.10):
         n = int(d * SR); z = rng.standard_normal(n)
@@ -448,8 +466,24 @@ def audio(out):
     add(thump(0.16), 0.0); add(swish(0.4, 0.08), 0.0)
     for k in range(1, len(HOOK)): add(swish(0.18, 0.035), k * HK - 0.06)
     add(swish(0.4, 0.06), HOOK_END - 0.2); add(chime(0.07), TAG[0] + 0.1)
-    for a0, a1, s, _, _ in SHOTS:
-        if isinstance(s, tuple): add(swish(0.5, 0.07), a0 - 0.25)
+    def bell(g=0.035, f0=1318.5):
+        n = int(1.2 * SR); tt = np.arange(n) / SR
+        z = sum(amp * np.sin(2 * np.pi * f0 * k * tt) * np.exp(-tt * (4 + 2 * k)) for k, amp in [(1, 1), (2, 0.35), (3, 0.12)])
+        z *= np.minimum(1, tt / 0.004); z /= np.abs(z).max(); return np.stack([z * 0.9, z], 1) * g
+    def tick(g=0.05):
+        n = int(0.06 * SR); tt = np.arange(n) / SR; z = np.sin(2 * np.pi * 2200 * tt) * np.exp(-tt * 90)
+        return np.stack([z, z], 1) * g
+    for j, (a0, a1, s, _, _) in enumerate(SHOTS):
+        if isinstance(s, tuple):
+            add(swish(0.5, 0.07), a0 - 0.25)
+            for q in range(3): add(tick(0.04), a0 + 0.15 + q * 0.16 + 0.3)        # từng khung trượt vào
+        else:
+            add(swish(0.45, 0.045 if j == 0 else 0.03), a0 - 0.3)               # chuyển cảnh mềm
+    add(swish(0.45, 0.04), BLACK[1] - 0.2)                                      # về lại cô Phượng
+    KEYS = ('cuộc thi giáo viên', 'nhìn lại chính mình', 'học hỏi và đổi mới', 'dám thay đổi', 'tấm gương sáng',
+            'phiên bản tốt hơn', 'đồng hành', 'giải thưởng.', 'tinh thần học hỏi.')
+    for a0, a1, txt in SUBS:
+        if any(k in txt for k in KEYS): add(bell(0.03), a0 + 0.02)              # nhấn nhẹ từ khóa chính
     v = np.clip(v, -1, 1)
     o = wave.open(out, 'wb'); o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR)
     o.writeframes((v * 32767).astype(np.int16).tobytes()); o.close()
