@@ -1,6 +1,6 @@
 # Ghi nhớ dự án (Candles Kids / kênh C Phượng)
 
 - Trả lời bằng tiếng Việt.
-- Mọi việc edit / dựng / visual / outtro cho video của **cô Phượng (kênh C Phượng, "page sếp")** → dùng skill **EDIT PAGE SẾP** tại `.claude/skills/edit-page-sep/SKILL.md` và tuân thủ tuyệt đối: bảng màu #064B3D / #C6A45B / #F4F0E6 / #26312D, font Playfair (tiêu đề) + Be Vietnam Pro (phụ đề), phụ đề ≤ 2 dòng, outtro chung (`scripts/outro.py`).
+- Mọi việc edit / dựng / visual / outtro cho video của **cô Phượng (kênh C Phượng, "page sếp")** → dùng skill **EDIT PAGE SẾP** tại `.claude/skills/edit-page-sep/SKILL.md` và tuân thủ tuyệt đối: bảng màu #064B3D / #C6A45B / #F4F0E6 / #26312D, font Playfair (tiêu đề) + Be Vietnam Pro (phụ đề), phụ đề ≤ 2 dòng, outtro chung 5s (`scripts/outro.py`, ảnh avatar_phuong_outro.jpg).
 - Thông tin nhân vật: Nguyễn Kim Phượng — Thạc sỹ Tâm lý — Nhà sáng lập Hệ thống Trường Mầm Non Candles Kids.
 - Luôn: không chồng chữ/hình lên mặt (đặc biệt mặt bé), không filter/grain/vignette, hook hiện ngay từ giây 0, không chạy phụ đề khi tag tên đang hiện.

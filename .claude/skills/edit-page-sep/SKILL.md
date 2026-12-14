@@ -36,7 +36,7 @@ File font có sẵn trong `assets/fonts/` (đều hỗ trợ đầy đủ tiến
 - Tên: **Nguyễn Kim Phượng** (xưng "Cô Phượng" / "CEO Kim Phượng")
 - Học vị: **Thạc sỹ Tâm lý** (viết đúng "Thạc sỹ" theo yêu cầu)
 - Chức danh: **Nhà sáng lập Hệ thống Trường Mầm Non Candles Kids**
-- Avatar chính thức: `assets/avatar_phuong.jpg` (ảnh gốc có khung kỷ niệm 12 năm, logo CEGA/IEYC → luôn **chỉ cắt phần chân dung**: tâm (664,480), bán kính 268 px trên ảnh 1250×1250).
+- Ảnh outtro chính thức: `assets/avatar_phuong_outro.jpg`. Avatar phụ: `assets/avatar_phuong.jpg` (ảnh gốc có khung kỷ niệm 12 năm, logo CEGA/IEYC → luôn **chỉ cắt phần chân dung**: tâm (664,480), bán kính 268 px trên ảnh 1250×1250).
 - Logo: `assets/logo_candleskids.png` — **chỉ hiện nổi bật khi nội dung nói trực tiếp về hệ thống/trường**; không để logo lấn nhân vật; không đặt nhiều logo/nhãn/chữ ký cùng lúc.
 
 ## 4. Xác định trụ cột TRƯỚC khi dựng
@@ -75,11 +75,16 @@ Chi tiết trang phục, bối cảnh, góc máy, cấu trúc từng trụ cột
 - SFX tiết chế, nhẹ (không whoosh dày, không âm thanh hoạt hình ồn ào).
 - Kiểm tra cả loa điện thoại và tai nghe.
 
-## 7. Outtro CHUNG của kênh (một mẫu duy nhất cho cả 3 trụ cột)
+## 7. Outtro CHUNG của kênh (mẫu đã chốt — một mẫu cho cả 3 trụ cột)
 
-Render bằng script: `python3 scripts/outro.py OUT.mp4 [--bg main.mp4] [--logo] [--preview outro.png]` (4 s, 1080×1920, 30 fps). Xem mẫu: `assets/outro_preview.png`.
+Render: `python3 scripts/outro.py OUT.mp4 [--dur 5] [--preview outro.png]` → 5 s, 1080×1920, 30 fps, có âm thanh nhẹ tự tạo (`--silent` để bỏ). Mẫu khung cuối: `assets/outro_preview.png`.
 
-Bố cục: nền xanh lá đậm (hoặc khung cuối làm mờ phủ xanh 78%) + khung chỉ champagne mảnh → "CẢM ƠN BẠN ĐÃ XEM" (champagne, giãn chữ) → avatar tròn viền champagne → **Nguyễn Kim Phượng** (Playfair 800, kem) → đường kẻ champagne → *Thạc sỹ Tâm lý* (Playfair nghiêng, champagne) → chức danh → nút **THEO DÕI CÔ PHƯỢNG** (nền champagne, chữ đen than) → *Hẹn gặp lại ở video sau*. Chuyển động: fade + trượt nhẹ, so le — không nảy/pop. `--logo` chỉ khi video nói về trường. Không tạo outtro khác cho từng trụ cột.
+- Ảnh: `assets/avatar_phuong_outro.jpg` (cô mặc vest trắng, cầm thẻ Giám khảo) — cắt tròn quanh mặt (`--face 657,860,520`), viền champagne vẽ vòng.
+- Nền xanh lá đậm #064B3D (sáng nhẹ ở giữa), chữ kem ấm, font Be Vietnam Pro đậm, căn giữa, theo thứ tự:
+  **CÔ PHƯỢNG** → **Thạc sỹ Tâm lý** → Nhà sáng lập Hệ thống Trường Mầm Non / Candles Kids → đường kẻ champagne → **THEO DÕI CÔ PHƯỢNG** → Học hỏi mỗi ngày – Lan tỏa / giá trị tốt đẹp → trái tim champagne (đập nhẹ).
+- Hiệu ứng chữ kiểu **"Doanh nghiệp" (Business) của Canva**: từng từ trượt lên từ sau mặt nạ chân chữ, so le theo từ, ease-out mượt; không nảy, không xoay.
+- Không tạo outtro khác cho từng trụ cột. Mẫu cũ (Playfair, "Cảm ơn bạn đã xem") lưu ở `scripts/outro_v1_elegant.py` chỉ để tham khảo.
+- Ghép vào video: nối outtro sau video chính (concat hoặc chuyển cảnh mờ 0.3–0.4 s).
 
 ## 8. Quy trình làm việc
 

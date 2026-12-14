@@ -1,128 +1,163 @@
-"""Outtro chung kênh C Phượng (EDIT PAGE SẾP) — một mẫu dùng cho cả 3 trụ cột.
+"""OUTTRO CHUNG kênh C Phượng (EDIT PAGE SẾP) — bản chốt theo mẫu đã duyệt.
 
-Usage:
-  python3 outro.py OUT.mp4 [--bg VIDEO_OR_IMAGE] [--t SECONDS] [--dur 4] [--logo] [--preview PNG]
+Bố cục (từ trên xuống, nền xanh lá đậm #064B3D):
+  avatar tròn viền champagne → CÔ PHƯỢNG → Thạc sỹ Tâm lý → Nhà sáng lập Hệ thống Trường Mầm Non / Candles Kids
+  → đường kẻ champagne → THEO DÕI CÔ PHƯỢNG → Học hỏi mỗi ngày – Lan tỏa / giá trị tốt đẹp → trái tim champagne.
+Hiệu ứng chữ kiểu "Doanh nghiệp" (Business) của Canva: từng từ trượt lên từ sau một mặt nạ đường chân chữ,
+so le theo từ, ease-out mượt, không nảy.
 
-  --bg       video (lấy khung hình tại --t, mặc định khung cuối) hoặc ảnh làm nền mờ; bỏ trống = nền xanh lá đậm.
-  --logo     thêm logo Candles Kids nhỏ (chỉ khi video nói trực tiếp về hệ thống trường).
-  --preview  lưu thêm 1 ảnh PNG ở trạng thái hoàn chỉnh.
-Xuất 1080x1920, 30fps, H.264, có track âm thanh câm (để ghép concat an toàn).
+Usage: python3 outro.py OUT.mp4 [--dur 5] [--photo assets/avatar_phuong_outro.jpg] [--preview PNG] [--silent]
 """
-import os, sys, math, argparse, subprocess
+import os, sys, math, argparse, subprocess, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__)); A = os.path.join(HERE, '..', 'assets')
-W, H, FPS = 1080, 1920, 30
+W, H, FPS, SR = 1080, 1920, 30, 48000
 GREEN, CHAMP, CREAM, CHAR = (6, 75, 61), (198, 164, 91), (244, 240, 230), (38, 49, 45)
+TXT = (240, 228, 200)                                   # kem ấm (như mẫu)
 FT = lambda n, s: ImageFont.truetype(os.path.join(A, 'fonts', n), s)
-NAME, DEG, ROLE = 'Nguyễn Kim Phượng', 'Thạc sỹ Tâm lý', 'Nhà sáng lập Hệ thống Trường Mầm Non Candles Kids'
+BX, BB, BS = 'BeVietnamPro-ExtraBold.ttf', 'BeVietnamPro-Bold.ttf', 'BeVietnamPro-SemiBold.ttf'
 
-ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--bg'); ap.add_argument('--t', type=float)
-ap.add_argument('--dur', type=float, default=4.0); ap.add_argument('--logo', action='store_true'); ap.add_argument('--preview')
+ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--dur', type=float, default=5.0)
+ap.add_argument('--photo', default=os.path.join(A, 'avatar_phuong_outro.jpg'))
+ap.add_argument('--face', default='657,860,520', help='cx,cy,r của vùng cắt chân dung trên ảnh gốc')
+ap.add_argument('--preview'); ap.add_argument('--silent', action='store_true')
 a = ap.parse_args()
 
 
 def ease(p):
-    p = min(1, max(0, p)); return 1 - (1 - p) ** 3
+    p = min(1, max(0, p)); return 1 - (1 - p) ** 4
 
 
-def background():
-    if a.bg:
-        if a.bg.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
-            im = Image.open(a.bg).convert('RGB')
-        else:
-            t = a.t
-            if t is None:
-                d = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', a.bg]))
-                t = max(0, d - 0.1)
-            raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(t), '-i', a.bg, '-frames:v', '1', '-vf', f'scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True).stdout
-            im = Image.fromarray(np.frombuffer(raw, np.uint8).reshape(H, W, 3))
-        im = im.resize((W, H)).filter(ImageFilter.GaussianBlur(26))
-        return Image.blend(im, Image.new('RGB', (W, H), GREEN), 0.78).convert('RGBA')
-    y, x = np.mgrid[0:H, 0:W]; r = np.sqrt(((x - W / 2) / W) ** 2 + ((y - H * 0.42) / H) ** 2)
-    k = np.clip(1 - r * 1.6, 0, 1)[..., None]
-    arr = np.array(GREEN) * (0.82 + 0.3 * k); return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).convert('RGBA')
+# ---------------------------------------------------------------- nền
+y, x = np.mgrid[0:H, 0:W]
+r = np.sqrt(((x - W / 2) / W) ** 2 + ((y - H * 0.40) / H) ** 2)
+k = np.clip(1 - r * 1.5, 0, 1)[..., None]
+BG = Image.fromarray(np.clip(np.array(GREEN) * (0.78 + 0.38 * k), 0, 255).astype(np.uint8)).convert('RGBA')
 
 
-def avatar(R=420):
-    P = Image.open(os.path.join(A, 'avatar_phuong.jpg')).convert('RGB')
-    cx, cy, r = 664, 480, 268                    # khung mặt trong ảnh gốc 1250x1250 (tránh viền khung kỷ niệm)
-    P = P.crop((cx - r, cy - r, cx + r, cy + r)).resize((R, R), Image.LANCZOS)
-    m = Image.new('L', (R * 2, R * 2)); ImageDraw.Draw(m).ellipse((0, 0, R * 2 - 1, R * 2 - 1), fill=255); m = m.resize((R, R), Image.LANCZOS)
-    o = Image.new('RGBA', (R + 60, R + 60)); d = ImageDraw.Draw(o)
-    d.ellipse((0, 0, R + 59, R + 59), outline=CHAMP + (150,), width=2)
-    d.ellipse((14, 14, R + 45, R + 45), fill=CHAMP + (255,))
-    o.paste(P, (30, 30), m); return o
+# ---------------------------------------------------------------- avatar
+def avatar(R=470):
+    cx, cy, rr = [int(v) for v in a.face.split(',')]
+    P = Image.open(a.photo).convert('RGB').crop((cx - rr, cy - rr, cx + rr, cy + rr)).resize((R, R), Image.LANCZOS)
+    m = Image.new('L', (R * 3, R * 3)); ImageDraw.Draw(m).ellipse((0, 0, R * 3 - 1, R * 3 - 1), fill=255); m = m.resize((R, R), Image.LANCZOS)
+    o = Image.new('RGBA', (R, R)); o.paste(P, (0, 0), m); return o
 
 
-def tline(txt, f, fill, track=0):
-    d0 = ImageDraw.Draw(Image.new('L', (8, 8)))
-    w = int(sum(d0.textlength(c, font=f) for c in txt) + track * (len(txt) - 1)) + 8
-    asc, desc = f.getmetrics(); im = Image.new('RGBA', (w, asc + desc + 8)); d = ImageDraw.Draw(im); x = 4
-    for c in txt:
-        d.text((x, 4), c, font=f, fill=fill); x += d0.textlength(c, font=f) + track
-    return im
+AV = avatar(); AVR = AV.width
 
 
-def build():
-    L = {}
-    L['kick'] = tline('CẢM ƠN BẠN ĐÃ XEM', FT('BeVietnamPro-SemiBold.ttf', 30), CHAMP, track=6)
-    L['av'] = avatar()
-    L['name'] = tline(NAME, FT('PlayfairVN-800.ttf', 86), CREAM)
-    L['deg'] = tline(DEG, FT('PlayfairVN-600i.ttf', 48), CHAMP)
-    L['role'] = tline(ROLE, FT('BeVietnamPro-SemiBold.ttf', 30), CREAM + (220,))
-    f = FT('BeVietnamPro-Bold.ttf', 40); d0 = ImageDraw.Draw(Image.new('L', (8, 8))); txt = 'THEO DÕI CÔ PHƯỢNG'
-    bw = int(d0.textlength(txt, font=f) + 120); b = Image.new('RGBA', (bw, 104)); d = ImageDraw.Draw(b)
-    d.rounded_rectangle((0, 0, bw - 1, 103), 52, fill=CHAMP + (255,)); d.text((bw / 2, 52), txt, font=f, fill=CHAR, anchor='mm'); L['btn'] = b
-    L['bye'] = tline('Hẹn gặp lại ở video sau', FT('PlayfairVN-600i.ttf', 44), CREAM)
-    if a.logo:
-        lg = Image.open(os.path.join(A, 'logo_candleskids.png')).convert('RGBA'); lg = lg.resize((230, int(lg.height * 230 / lg.width)), Image.LANCZOS)
-        p = Image.new('RGBA', (lg.width + 40, lg.height + 24)); ImageDraw.Draw(p).rounded_rectangle((0, 0, p.width - 1, p.height - 1), 16, fill=CREAM + (255,))
-        p.alpha_composite(lg, (20, 12)); L['logo'] = p
-    return L
+# ---------------------------------------------------------------- chữ: kiểu "Doanh nghiệp"
+class Line:
+    """Một dòng chữ; mỗi từ trượt lên từ sau mặt nạ chân chữ, so le theo từ."""
+    def __init__(self, txt, font, col, cy, t0, step=0.07, dur=0.55, track=0):
+        self.cy, self.t0, self.step, self.dur = cy, t0, step, dur
+        d0 = ImageDraw.Draw(Image.new('L', (8, 8))); sp = d0.textlength(' ', font=font)
+        asc, desc = font.getmetrics(); self.h = asc + desc + 10
+        self.words = []
+        for w in txt.split(' '):
+            ww = int(sum(d0.textlength(c, font=font) for c in w) + track * (len(w) - 1)) + 6
+            im = Image.new('RGBA', (ww, self.h)); d = ImageDraw.Draw(im); xx = 3
+            for c in w:
+                d.text((xx, 6), c, font=font, fill=col); xx += d0.textlength(c, font=font) + track
+            self.words.append(im)
+        self.total = sum(w.width for w in self.words) + sp * (len(self.words) - 1); self.sp = sp
+
+    def draw(self, im, t):
+        x = W / 2 - self.total / 2; top = int(self.cy - self.h / 2)
+        for i, w in enumerate(self.words):
+            p = ease((t - self.t0 - i * self.step) / self.dur)
+            if p > 0:
+                off = int(self.h * 0.9 * (1 - p))                  # trượt lên từ dưới mặt nạ
+                vis = self.h - off
+                if vis > 0:
+                    piece = w.crop((0, 0, w.width, vis))
+                    if p < 1:
+                        piece = piece.copy(); piece.putalpha(piece.getchannel('A').point(lambda v: int(v * min(1, p * 1.6))))
+                    im.alpha_composite(piece, (int(x), top + off))
+            x += w.width + self.sp
 
 
-def put(im, g, cy, p, rise=24):
-    if p <= 0:
-        return
-    e = ease(p); g2 = g.copy(); g2.putalpha(g2.getchannel('A').point(lambda v: int(v * e)))
-    im.alpha_composite(g2, (int(W / 2 - g.width / 2), int(cy - g.height / 2 + rise * (1 - e))))
+T0 = 0.55                                              # chữ bắt đầu sau khi avatar hiện
+LINES = [
+    Line('CÔ PHƯỢNG', FT(BX, 128), TXT, 1000, T0, step=0.12, dur=0.6, track=2),
+    Line('Thạc sỹ Tâm lý', FT(BB, 60), TXT, 1118, T0 + 0.35),
+    Line('Nhà sáng lập Hệ thống Trường Mầm Non', FT(BS, 40), TXT + (225,), 1200, T0 + 0.55, step=0.04),
+    Line('Candles Kids', FT(BS, 40), TXT + (225,), 1256, T0 + 0.7, step=0.06),
+    Line('THEO DÕI CÔ PHƯỢNG', FT(BX, 84), TXT, 1440, T0 + 1.25, step=0.08),
+    Line('Học hỏi mỗi ngày – Lan tỏa', FT(BB, 62), TXT, 1560, T0 + 1.6, step=0.06),
+    Line('giá trị tốt đẹp', FT(BB, 62), TXT, 1640, T0 + 1.85, step=0.06),
+]
+RULE_T = T0 + 1.0; HEART_T = T0 + 2.3
 
 
-BG = background(); L = build()
+def heart(im, cx, cy, s, alpha):
+    big = 4; S2 = int(s * 2 * big); hi = Image.new('L', (S2, S2)); d = ImageDraw.Draw(hi)
+    t = np.linspace(0, 2 * math.pi, 200)
+    xs = 16 * np.sin(t) ** 3; ys = -(13 * np.cos(t) - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t))
+    pts = [(S2 / 2 + X * S2 / 36, S2 / 2 + Y * S2 / 36) for X, Y in zip(xs, ys)]
+    d.polygon(pts, fill=int(255 * alpha)); m = hi.resize((S2 // big, S2 // big), Image.LANCZOS)
+    col = Image.new('RGBA', m.size, CHAMP + (255,)); col.putalpha(m)
+    im.alpha_composite(col, (int(cx - m.width / 2), int(cy - m.height / 2)))
 
 
-def frame(u):
-    z = 1 + 0.03 * u / a.dur; bw, bh = int(W * z), int(H * z)
+def frame(t):
+    z = 1 + 0.025 * t / a.dur; bw, bh = int(W * z), int(H * z)
     im = BG.resize((bw, bh), Image.BILINEAR).crop(((bw - W) // 2, (bh - H) // 2, (bw - W) // 2 + W, (bh - H) // 2 + H))
-    d = ImageDraw.Draw(im); m = 46; pf = ease(u / 0.8)
-    if pf > 0:                                   # khung chỉ champagne mảnh
-        d.rounded_rectangle((m, m, W - m, H - m), 28, outline=CHAMP + (int(170 * pf),), width=2)
-    put(im, L['kick'], 390, (u - 0.05) / 0.5)
-    put(im, L['av'], 690, (u - 0.1) / 0.6, rise=0)
-    put(im, L['name'], 995, (u - 0.35) / 0.55)
-    lw = int(220 * ease((u - 0.55) / 0.5))       # đường kẻ mảnh vàng champagne
-    if lw > 0:
-        d.line((W / 2 - lw, 1065, W / 2 + lw, 1065), fill=CHAMP + (230,), width=3)
-    put(im, L['deg'], 1120, (u - 0.6) / 0.5)
-    put(im, L['role'], 1185, (u - 0.7) / 0.5)
-    put(im, L['btn'], 1340, (u - 0.95) / 0.5)
-    put(im, L['bye'], 1460, (u - 1.15) / 0.5)
-    if 'logo' in L:
-        put(im, L['logo'], 1590, (u - 1.3) / 0.5)
-    fi = max(0, 1 - u / 0.35)                    # vào bằng fade từ nền
-    if fi > 0:
-        im = Image.blend(im, BG, fi)
+    d = ImageDraw.Draw(im)
+    # avatar: phóng nhẹ + hiện dần, viền champagne vẽ vòng
+    pa = ease(t / 0.6)
+    if pa > 0:
+        sc = 0.9 + 0.1 * pa; R = int(AVR * sc); av = AV.resize((R, R), Image.LANCZOS)
+        av.putalpha(av.getchannel('A').point(lambda v: int(v * pa)))
+        cx, cy = W / 2, 560; im.alpha_composite(av, (int(cx - R / 2), int(cy - R / 2)))
+        pr = ease((t - 0.15) / 0.7); rr = AVR / 2 + 14
+        if pr > 0:
+            d.arc((cx - rr, cy - rr, cx + rr, cy + rr), -90, -90 + 360 * pr, fill=CHAMP + (255,), width=5)
+    for L in LINES:
+        L.draw(im, t)
+    pl = ease((t - RULE_T) / 0.6)                       # đường kẻ champagne mở từ giữa
+    if pl > 0:
+        hw = 360 * pl; d.line((W / 2 - hw, 1340, W / 2 + hw, 1340), fill=CHAMP + (255,), width=3)
+    ph = ease((t - HEART_T) / 0.45)
+    if ph > 0:
+        beat = 1 + 0.08 * max(0, math.sin((t - HEART_T - 0.45) * 2 * math.pi / 1.1)) if t > HEART_T + 0.45 else 1
+        heart(im, W / 2, 1745, 30 * (0.6 + 0.4 * ph) * beat, ph)
     return im
 
 
-p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                      '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', str(a.dur), '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p',
-                      '-c:a', 'aac', '-shortest', a.out], stdin=subprocess.PIPE)
+# ---------------------------------------------------------------- âm thanh tự tạo (nhẹ, không dùng thư viện ngoài)
+def sfx():
+    n = int(a.dur * SR); out = np.zeros(n)
+    def add(sig, at, g):
+        i = int(at * SR); j = min(n, i + len(sig)); out[i:j] += g * sig[:j - i]
+    def swish(d=0.5):
+        m = int(d * SR); nz = np.random.default_rng(1).standard_normal(m)
+        env = np.sin(np.linspace(0, math.pi, m)) ** 2
+        k = np.ones(40) / 40; return np.convolve(nz, k, 'same') * env
+    def chime(f, d=1.4):
+        tt = np.arange(int(d * SR)) / SR
+        return (np.sin(2 * math.pi * f * tt) + 0.35 * np.sin(2 * math.pi * 2 * f * tt) + 0.15 * np.sin(2 * math.pi * 3 * f * tt)) * np.exp(-tt * 3.2)
+    add(swish(0.6), 0.0, 0.25); add(chime(659.25), T0 + 0.05, 0.16); add(chime(987.77), T0 + 0.12, 0.10)
+    add(swish(0.45), T0 + 1.2, 0.18); add(chime(783.99), HEART_T, 0.14); add(chime(1174.66), HEART_T + 0.07, 0.08)
+    out = out / max(1e-6, np.abs(out).max()) * 0.5
+    fn = a.out + '.sfx.wav'
+    with wave.open(fn, 'wb') as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
+        s = (out * 32767).astype(np.int16); w.writeframes(np.stack([s, s], 1).tobytes())
+    return fn
+
+
+aud = ['-f', 'lavfi', '-i', f'anullsrc=r={SR}:cl=stereo'] if a.silent else ['-i', sfx()]
+p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', *aud,
+                      '-t', str(a.dur), '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', a.out],
+                     stdin=subprocess.PIPE)
 for i in range(int(a.dur * FPS)):
-    p.stdin.write(frame(i / FPS).convert('RGBA').tobytes())
+    p.stdin.write(frame(i / FPS).tobytes())
 p.stdin.close(); p.wait()
+if not a.silent:
+    os.remove(a.out + '.sfx.wav')
 if a.preview:
     frame(a.dur - 0.01).convert('RGB').save(a.preview)
 print('outro ->', a.out)
