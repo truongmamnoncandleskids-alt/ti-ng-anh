@@ -1,0 +1,115 @@
+---
+name: edit-page-sep
+description: EDIT PAGE SẾP — bộ quy chuẩn dựng video kênh "C Phượng" (CEO Nguyễn Kim Phượng, Thạc sỹ Tâm lý, Nhà sáng lập Hệ thống Trường Mầm Non Candles Kids). Dùng skill này mỗi khi người dùng yêu cầu edit / dựng / làm visual / hook / phụ đề / tag tên / outtro / ảnh bìa cho video của cô Phượng, kênh C Phượng, "page sếp", hoặc gọi "EDIT PAGE SẾP". Bắt buộc tuân thủ bảng màu xanh lá đậm – vàng champagne – trắng kem, font, phụ đề, âm thanh và outtro chung trong tài liệu này.
+---
+
+# EDIT PAGE SẾP — Quy chuẩn dựng video kênh C Phượng
+
+Nguồn gốc: tài liệu nội bộ "Quy định bộ quy chuẩn nội dung và cách edit các clip kênh C Phượng" (Drive, thư mục brand guide). Bản đầy đủ: `references/brand-guideline.md`. Cách làm kỹ thuật: `references/technical-workflow.md`.
+
+**Định hướng cốt lõi:** Một thương hiệu cá nhân – một bảng màu chủ đạo – ba ngôn ngữ dựng video – một outtro thống nhất.
+Tinh thần chung: sang trọng, tinh tế, hiện đại, có chiều sâu; **tránh phô trương, quá nhiều hiệu ứng**. Nhân vật trung tâm là cô Phượng (gương mặt, ánh mắt, lời nói, hành động thật).
+
+Trả lời người dùng bằng **tiếng Việt**.
+
+## 1. Bảng màu (BẮT BUỘC — không dùng bảng màu khác)
+
+| Màu | Mã | RGB | Dùng cho |
+|---|---|---|---|
+| Xanh lá đậm | `#064B3D` | (6, 75, 61) | Màu nhận diện chính: title card, thanh tiêu đề, nền outtro, chi tiết đồ họa |
+| Vàng champagne | `#C6A45B` | (198, 164, 91) | Nhấn từ khóa (1–3 cụm/video), đường kẻ mảnh, viền, chi tiết sang trọng |
+| Trắng kem | `#F4F0E6` | (244, 240, 230) | Chữ phụ đề, nền chữ, tiêu đề phụ |
+| Đen than | `#26312D` | (38, 49, 45) | Chữ/overlay cần tương phản; KHÔNG dùng mảng đen dày |
+
+- KHÔNG dùng đỏ/vàng chanh/xanh lá tươi kiểu "mầm non vui nhộn" cho kênh này (bảng màu đó chỉ dùng cho kênh trường Candles Kids).
+- KHÔNG filter màu, grain, vignette; giữ màu da tự nhiên, không làm mịn/biến dạng mặt; cân bằng trắng đồng đều giữa các cảnh.
+
+## 2. Font (một hệ font thống nhất toàn kênh)
+
+File font có sẵn trong `assets/fonts/` (đều hỗ trợ đầy đủ tiếng Việt):
+- **Phụ đề, nhãn, nút:** `BeVietnamPro-Bold.ttf` (phụ đề), `BeVietnamPro-SemiBold.ttf` (chữ phụ), `BeVietnamPro-ExtraBold.ttf` (từ khóa/nhãn ngắn).
+- **Tiêu đề / hook / tên / trích dẫn (chữ có chân thanh lịch):** `PlayfairVN-800.ttf` (đậm), `PlayfairVN-600i.ttf` (nghiêng — chức danh, câu kết, chữ ký).
+- Tối đa 2 họ font trong một video (Playfair + Be Vietnam Pro). Không dùng font vui nhộn (Baloo, Nunito…), không sticker hoạt hình dày đặc.
+
+## 3. Thông tin nhân vật (luôn đúng chính tả)
+
+- Tên: **Nguyễn Kim Phượng** (xưng "Cô Phượng" / "CEO Kim Phượng")
+- Học vị: **Thạc sỹ Tâm lý** (viết đúng "Thạc sỹ" theo yêu cầu)
+- Chức danh: **Nhà sáng lập Hệ thống Trường Mầm Non Candles Kids**
+- Avatar chính thức: `assets/avatar_phuong.jpg` (ảnh gốc có khung kỷ niệm 12 năm, logo CEGA/IEYC → luôn **chỉ cắt phần chân dung**: tâm (664,480), bán kính 268 px trên ảnh 1250×1250).
+- Logo: `assets/logo_candleskids.png` — **chỉ hiện nổi bật khi nội dung nói trực tiếp về hệ thống/trường**; không để logo lấn nhân vật; không đặt nhiều logo/nhãn/chữ ký cùng lúc.
+
+## 4. Xác định trụ cột TRƯỚC khi dựng
+
+| Trụ cột | Template dựng | Nhịp & chuyển cảnh | Nhạc |
+|---|---|---|---|
+| 01. Tư duy lãnh đạo | **CEO Editorial** | Vừa phải, chắc, có khoảng nghỉ; cut thẳng, dissolve rất nhẹ khi đổi thời gian/bối cảnh. Không xoay/lật/glitch, không lạm dụng zoom | Piano trầm / instrumental nhẹ, nền thấp |
+| 02. Triết lý giáo dục Candles Kids | **Educational Documentary** | Tự nhiên theo hành động; cut theo hành động, chuyển mềm khi đổi không gian. B-roll phải chứng minh điều cô đang nói | Nhạc nền nhẹ; giữ chọn lọc âm thanh lớp học thật |
+| 03. Truyền cảm hứng & cuộc sống | **Lifestyle & Emotional Storytelling** | Theo câu chuyện: suy ngẫm = chậm có khoảng lặng; vlog = nhanh vừa, tươi; hành trình = tăng dần cảm xúc | Nhẹ, theo cảm xúc |
+
+Chi tiết trang phục, bối cảnh, góc máy, cấu trúc từng trụ cột: xem `references/brand-guideline.md`.
+
+## 5. Quy chuẩn trên màn hình
+
+**Khung hình:** dọc 9:16, xuất 1080×1920, giữ fps gốc (25/30). Vùng an toàn: không sát mép (≥ 60 px), tránh cột nút tương tác bên phải (~x > 960) và vùng caption nền tảng phía dưới (~y > 1600).
+
+**Hook (0–3 s):** hiện ngay từ khung đầu, đọc rõ, có nghĩa độc lập; câu hỏi / quan điểm trái chiều / khoảnh khắc đáng chú ý. Chữ hook NGẮN hơn lời thoại. Không mở bằng lời chào, chức danh hay logo động. Hook dùng Playfair 800 trắng kem, 1–2 từ khóa vàng champagne, có thể đặt trên nền xanh lá đậm bán trong suốt.
+
+**Tag tên (sau hook):** tên (Playfair 800, trắng kem) + "Thạc sỹ Tâm lý" (Playfair 600i, champagne) + chức danh (Be Vietnam Pro SemiBold, kem) trên thẻ xanh lá đậm viền chỉ champagne mảnh. **Không chạy phụ đề trong lúc tag tên hiện.** Không che mặt.
+
+**Phụ đề:**
+- Be Vietnam Pro Bold, trắng kem, viền/bóng mềm đen than; từ khóa nhấn vàng champagne (hoặc xanh đậm nếu nền sáng).
+- Tối đa **2 dòng**, ngắt theo nhịp nói tự nhiên (không cắt giữa cụm từ).
+- Nền tối bán trong suốt CHỈ khi nền hình rối; không thanh đen đặc.
+- Vị trí: khoảng y ≈ 1350–1450 (trong vùng an toàn), **không che miệng, mắt, mặt** hay hành động quan trọng.
+- Soát chính tả, tên riêng, thuật ngữ theo đúng lời thoại (dùng whisper word timestamps rồi đối chiếu kịch bản).
+
+**Từ khóa / nhãn:** 1–3 cụm/video, ngắn; không tô màu gần như mọi câu.
+
+**Nguyên tắc ảnh trẻ em:** KHÔNG chồng chữ/đồ họa lên mặt bé; không dùng cảnh làm trẻ xấu hổ, tổn thương, bị nhận diện trong tình huống nhạy cảm (ví dụ trẻ khóc, ăn vạ → thay bằng motion graphic minh họa).
+
+## 6. Âm thanh
+
+- Giọng nói ưu tiên số 1: lọc ồn vừa đủ, highpass ~70 Hz, loudnorm ≈ −16 LUFS, true peak ≤ −1.5 dBFS.
+- Nhạc nền thấp hơn giọng rõ rệt (≈ −14 đến −18 dB dưới giọng), giảm thêm ở câu quan trọng; chỉ dùng nhạc có quyền sử dụng (nhạc tự tạo/royalty-free).
+- SFX tiết chế, nhẹ (không whoosh dày, không âm thanh hoạt hình ồn ào).
+- Kiểm tra cả loa điện thoại và tai nghe.
+
+## 7. Outtro CHUNG của kênh (một mẫu duy nhất cho cả 3 trụ cột)
+
+Render bằng script: `python3 scripts/outro.py OUT.mp4 [--bg main.mp4] [--logo] [--preview outro.png]` (4 s, 1080×1920, 30 fps). Xem mẫu: `assets/outro_preview.png`.
+
+Bố cục: nền xanh lá đậm (hoặc khung cuối làm mờ phủ xanh 78%) + khung chỉ champagne mảnh → "CẢM ƠN BẠN ĐÃ XEM" (champagne, giãn chữ) → avatar tròn viền champagne → **Nguyễn Kim Phượng** (Playfair 800, kem) → đường kẻ champagne → *Thạc sỹ Tâm lý* (Playfair nghiêng, champagne) → chức danh → nút **THEO DÕI CÔ PHƯỢNG** (nền champagne, chữ đen than) → *Hẹn gặp lại ở video sau*. Chuyển động: fade + trượt nhẹ, so le — không nảy/pop. `--logo` chỉ khi video nói về trường. Không tạo outtro khác cho từng trụ cột.
+
+## 8. Quy trình làm việc
+
+1. **Trước khi dựng:** đọc kịch bản → xác định trụ cột + dạng kể chuyện (nói trực diện, phỏng vấn, tư liệu, vlog, storytelling) → gạch hook, 2–3 ý chính, câu kết → kiểm footage/âm thanh/quyền hình ảnh. Gửi visual mẫu (khung hook + khung video) cho người dùng duyệt trước khi render nếu là video mới.
+2. **Trong khi dựng:** cắt thừa nhưng không sai nghĩa; B-roll liên quan trực tiếp; không tự thêm thông tin/số liệu/khẳng định ngoài kịch bản.
+3. **Trước khi gửi duyệt:** chạy checklist dưới, kiểm tra thời lượng (ffprobe) và loudness (ebur128), xem mock nhiều khung hình (mặt bé, phụ đề, vùng an toàn), gửi bản preview để chị P duyệt.
+
+### Checklist (phải "Đạt" hết)
+- [ ] Đúng trụ cột, đúng template dựng
+- [ ] Hook rõ trong 1–3 giây đầu, hiện ngay từ khung 0
+- [ ] Nội dung không bị cắt sai nghĩa
+- [ ] Phụ đề chính xác, ≤ 2 dòng, dễ đọc, đúng vùng an toàn, không che mặt
+- [ ] Màu sắc nhất quán, da tự nhiên, không filter
+- [ ] Giọng rõ, nhạc không lấn tiếng
+- [ ] B-roll đúng nội dung, không gây hiểu nhầm; không chồng hình lên mặt bé
+- [ ] Logo / tên / học vị / chức danh / outtro đúng quy chuẩn
+- [ ] Đã kiểm tra quyền hình ảnh trẻ em, nhân sự, âm thanh
+- [ ] Đã xem lại ở kích thước điện thoại
+
+## 9. NÊN / KHÔNG NÊN (tóm tắt)
+
+| NÊN | KHÔNG NÊN |
+|---|---|
+| Giữ nhận diện xanh – vàng champagne – trắng kem | Mỗi video một bảng màu khác |
+| Nhịp dựng theo cảm xúc, nội dung | Ép mọi video cùng một nhịp |
+| Chữ ít, rõ, có thứ bậc | Nhiều font, sticker, hiệu ứng, màu nổi |
+| Câu chuyện thật, hình ảnh liên quan | B-roll đẹp nhưng không liên quan |
+| Giọng tự nhiên, chân thực | Lạm dụng làm đẹp, làm mịn, chỉnh giọng |
+| Một outtro chung | Outtro khác nhau cho từng trụ cột |
+| Kiểm tra quyền hình ảnh | Tự ý đăng hình trẻ em/nhân sự |
+
+## 10. Lịch nội dung
+Thứ 4 hằng tuần cô P gửi nội dung tuần sau → MKT lên lịch và gửi lại theo mẫu. Mỗi tuần 3 bài theo 3 trụ cột.
