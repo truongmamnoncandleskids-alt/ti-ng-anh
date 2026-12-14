@@ -2,7 +2,7 @@
 
 Bố cục (từ trên xuống, nền xanh lá đậm #064B3D):
   avatar tròn viền champagne → CÔ PHƯỢNG → Thạc sỹ Tâm lý → Nhà sáng lập Hệ thống Trường Mầm Non / Candles Kids
-  → đường kẻ champagne → THEO DÕI CÔ PHƯỢNG → Học hỏi mỗi ngày – Lan tỏa / giá trị tốt đẹp → trái tim champagne.
+  → đường kẻ champagne → THEO DÕI CÔ PHƯỢNG → Học hỏi mỗi ngày – / Lan tỏa giá trị tốt đẹp → trái tim champagne.
 Hiệu ứng chữ kiểu "Doanh nghiệp" (Business) của Canva: từng từ trượt lên từ sau một mặt nạ đường chân chữ,
 so le theo từ, ease-out mượt, không nảy.
 
@@ -81,13 +81,13 @@ class Line:
 
 T0 = 0.55                                              # chữ bắt đầu sau khi avatar hiện
 LINES = [
-    Line('CÔ PHƯỢNG', FT(BX, 128), TXT, 1000, T0, step=0.12, dur=0.6, track=2),
+    Line('NGUYỄN KIM PHƯỢNG', FT(BX, 80), TXT, 1000, T0, step=0.1, dur=0.6, track=1),
     Line('Thạc sỹ Tâm lý', FT(BB, 60), TXT, 1118, T0 + 0.35),
     Line('Nhà sáng lập Hệ thống Trường Mầm Non', FT(BS, 40), TXT + (225,), 1200, T0 + 0.55, step=0.04),
     Line('Candles Kids', FT(BS, 40), TXT + (225,), 1256, T0 + 0.7, step=0.06),
-    Line('THEO DÕI CÔ PHƯỢNG', FT(BX, 84), TXT, 1440, T0 + 1.25, step=0.08),
-    Line('Học hỏi mỗi ngày – Lan tỏa', FT(BB, 62), TXT, 1560, T0 + 1.6, step=0.06),
-    Line('giá trị tốt đẹp', FT(BB, 62), TXT, 1640, T0 + 1.85, step=0.06),
+    Line('THEO DÕI CÔ PHƯỢNG', FT(BX, 70), TXT, 1440, T0 + 1.25, step=0.08),
+    Line('Học hỏi mỗi ngày –', FT(BB, 62), TXT, 1560, T0 + 1.6, step=0.06),
+    Line('Lan tỏa giá trị tốt đẹp', FT(BB, 62), TXT, 1640, T0 + 1.85, step=0.06),
 ]
 RULE_T = T0 + 1.0; HEART_T = T0 + 2.3
 

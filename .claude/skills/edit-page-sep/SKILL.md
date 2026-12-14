@@ -81,7 +81,7 @@ Render: `python3 scripts/outro.py OUT.mp4 [--dur 5] [--preview outro.png]` → 5
 
 - Ảnh: `assets/avatar_phuong_outro.jpg` (cô mặc vest trắng, cầm thẻ Giám khảo) — cắt tròn quanh mặt (`--face 657,860,520`), viền champagne vẽ vòng.
 - Nền xanh lá đậm #064B3D (sáng nhẹ ở giữa), chữ kem ấm, font Be Vietnam Pro đậm, căn giữa, theo thứ tự:
-  **CÔ PHƯỢNG** → **Thạc sỹ Tâm lý** → Nhà sáng lập Hệ thống Trường Mầm Non / Candles Kids → đường kẻ champagne → **THEO DÕI CÔ PHƯỢNG** → Học hỏi mỗi ngày – Lan tỏa / giá trị tốt đẹp → trái tim champagne (đập nhẹ).
+  **NGUYỄN KIM PHƯỢNG** → **Thạc sỹ Tâm lý** → Nhà sáng lập Hệ thống Trường Mầm Non / Candles Kids → đường kẻ champagne → **THEO DÕI CÔ PHƯỢNG** → Học hỏi mỗi ngày – / Lan tỏa giá trị tốt đẹp → trái tim champagne (đập nhẹ).
 - Hiệu ứng chữ kiểu **"Doanh nghiệp" (Business) của Canva**: từng từ trượt lên từ sau mặt nạ chân chữ, so le theo từ, ease-out mượt; không nảy, không xoay.
 - Không tạo outtro khác cho từng trụ cột. Mẫu cũ (Playfair, "Cảm ơn bạn đã xem") lưu ở `scripts/outro_v1_elegant.py` chỉ để tham khảo.
 - Ghép vào video: nối outtro sau video chính (concat hoặc chuyển cảnh mờ 0.3–0.4 s).
