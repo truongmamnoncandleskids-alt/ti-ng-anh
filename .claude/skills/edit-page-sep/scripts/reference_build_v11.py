@@ -291,28 +291,41 @@ class TagLine:
                     im.alpha_composite(piece, (int(x), top + off))
             x += w.width + self.sp
 
-TY = 1290                                   # tâm thẻ, 1/3 dưới khung (mặt y≈660–820)
+TY = 1300                                   # tâm thẻ, 1/3 dưới khung (mặt y≈660–820)
 RED = (0xB8, 0x1C, 0x18)
-T0 = TAG[0] + 0.25
-TAGL = [TagLine('Cô Nguyễn Kim Phượng', FT(BB, 66), CREAM, TY - 62, T0, step=0.09, dur=0.6),
-        TagLine('Thạc sỹ Tâm lý', FT(BB, 40), CHAMP, TY + 32, T0 + 0.35),
-        TagLine('Nhà sáng lập Hệ thống Trường Mầm Non Candles Kids', FT(BS, 31), CHAMP, TY + 86, T0 + 0.5, step=0.03)]
-CW, CHH = 900, 270                          # thẻ đỏ đậm viền champagne (trong vùng an toàn x 90–990)
+T0 = TAG[0] + 0.3
+CW, CHH = 680, 214                          # thẻ nhỏ gọn, sang trọng
+TAGL = [TagLine('Cô Nguyễn Kim Phượng', FT(PF, 50), CREAM, TY - 50, T0, step=0.09, dur=0.6),
+        TagLine('THẠC SỸ TÂM LÝ', FT(BB, 25), CHAMP, TY + 22, T0 + 0.4, step=0.05),
+        TagLine('Nhà sáng lập Hệ thống Trường Mầm Non Candles Kids', FT(BS, 20), CREAM, TY + 62, T0 + 0.55, step=0.025)]
+
+def diamond(d, cx, cy, r, col):
+    d.polygon([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], fill=col)
 
 def tag_layer(t):
     im = Image.new('RGBA', (W, H)); fade = 1 - ease_io((t - (TAG[1] - 0.35)) / 0.35)
-    pg = ease((t - TAG[0]) / 0.45)
+    pg = ease((t - TAG[0]) / 0.5)
     if pg > 0:
-        cw = int(CW * (0.86 + 0.14 * pg)); x0 = (W - cw) // 2; y0 = TY - CHH // 2 + int(18 * (1 - pg))
+        a = pg * fade; cw = int(CW * (0.9 + 0.1 * pg)); x0 = (W - cw) // 2; y0 = TY - CHH // 2 + int(14 * (1 - pg))
+        x1, y1 = x0 + cw, y0 + CHH
+        sh = Image.new('L', (W, H)); ImageDraw.Draw(sh).rectangle((x0, y0 + 8, x1, y1 + 8), fill=int(120 * a))
+        dark = Image.new('RGBA', (W, H), (30, 4, 4, 255)); dark.putalpha(sh.filter(ImageFilter.GaussianBlur(16))); im.alpha_composite(dark)
         card = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(card)
-        sh = Image.new('L', (W, H)); ImageDraw.Draw(sh).rounded_rectangle((x0, y0 + 10, x0 + cw, y0 + CHH + 10), 22, fill=int(110 * pg * fade))
-        dark = Image.new('RGBA', (W, H), (40, 6, 6, 255)); dark.putalpha(sh.filter(ImageFilter.GaussianBlur(14))); im.alpha_composite(dark)
-        d.rounded_rectangle((x0, y0, x0 + cw, y0 + CHH), 22, fill=RED + (int(240 * pg * fade),), outline=CHAMP + (int(255 * pg * fade),), width=3)
+        d.rectangle((x0, y0, x1, y1), fill=RED + (int(238 * a),))
+        C = CHAMP + (int(255 * a),); Cs = CHAMP + (int(150 * a),)
+        d.rectangle((x0, y0, x1, y1), outline=C, width=2)                    # viền ngoài mảnh
+        d.rectangle((x0 + 9, y0 + 9, x1 - 9, y1 - 9), outline=Cs, width=1)    # viền trong chỉ mảnh
+        L = 26                                                                # góc trang trí
+        for cx, cy, sx, sy in [(x0 + 9, y0 + 9, 1, 1), (x1 - 9, y0 + 9, -1, 1), (x0 + 9, y1 - 9, 1, -1), (x1 - 9, y1 - 9, -1, -1)]:
+            d.line((cx, cy, cx + sx * L, cy), fill=C, width=3); d.line((cx, cy, cx, cy + sy * L), fill=C, width=3)
+        diamond(d, W // 2, y0, 6, C); diamond(d, W // 2, y1, 6, C)            # điểm nhấn giữa cạnh
         im.alpha_composite(card)
     for l in TAGL: l.draw(im, t, fade)
     pr = ease((t - T0 - 0.3) / 0.6) * fade
     if pr > 0:
-        d = ImageDraw.Draw(im); L = int(280 * pr); d.line((W / 2 - L / 2, TY - 8, W / 2 + L / 2, TY - 8), fill=CHAMP + (int(255 * fade),), width=3)
+        d = ImageDraw.Draw(im); L = int(150 * pr); yy = TY - 6; C = CHAMP + (int(255 * fade),)
+        d.line((W / 2 - 12 - L, yy, W / 2 - 12, yy), fill=C, width=1); d.line((W / 2 + 12, yy, W / 2 + 12 + L, yy), fill=C, width=1)
+        diamond(d, W // 2, yy, 5, C)
     return im
 
 # ------------------------------------------------------------ dựng khung hình
