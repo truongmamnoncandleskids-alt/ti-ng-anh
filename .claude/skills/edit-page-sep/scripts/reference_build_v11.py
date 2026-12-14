@@ -294,10 +294,10 @@ class TagLine:
 TY = 1300                                   # tâm thẻ, 1/3 dưới khung (mặt y≈660–820)
 RED = (0xB8, 0x1C, 0x18)
 T0 = TAG[0] + 0.3
-CW, CHH = 680, 214                          # thẻ nhỏ gọn, sang trọng
+CW, CHH = 620, 214                          # thẻ nhỏ gọn, sang trọng
 TAGL = [TagLine('Cô Nguyễn Kim Phượng', FT(PF, 50), CREAM, TY - 50, T0, step=0.09, dur=0.6),
         TagLine('THẠC SỸ TÂM LÝ', FT(BB, 25), CHAMP, TY + 22, T0 + 0.4, step=0.05),
-        TagLine('Nhà sáng lập Hệ thống Trường Mầm Non Candles Kids', FT(BS, 20), CREAM, TY + 62, T0 + 0.55, step=0.025)]
+        TagLine('Nhà sáng lập Hệ thống Candles Kids', FT(BS, 24), CREAM, TY + 62, T0 + 0.55, step=0.025)]
 
 def diamond(d, cx, cy, r, col):
     d.polygon([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], fill=col)
