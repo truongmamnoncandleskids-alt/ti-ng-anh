@@ -55,7 +55,7 @@ Chi tiết trang phục, bối cảnh, góc máy, cấu trúc từng trụ cột
 
 **Hook (0–3 s):** (kiểu chuẩn xem 5b) hiện ngay từ khung đầu, đọc rõ, có nghĩa độc lập; câu hỏi / quan điểm trái chiều / khoảnh khắc đáng chú ý. Chữ hook NGẮN hơn lời thoại. Không mở bằng lời chào, chức danh hay logo động. Hook dùng Playfair (600i + 800) chữ vàng ánh kim trên gradient xanh lá đậm.
 
-**Tag tên (sau hook):** tên + "Thạc sỹ Tâm lý" + chức danh — dạng thẻ đỏ đậm #B81C18 viền champagne (xem 5b). **Không chạy phụ đề trong lúc tag tên hiện.** Không che mặt.
+**Tag tên (sau hook):** tên + "Thạc sỹ Tâm lý" + chức danh — mẫu lower-third xanh tối giản kẻ chỉ (xem 5b). **Không chạy phụ đề trong lúc tag tên hiện.** Không che mặt.
 
 **Phụ đề:**
 - Be Vietnam Pro ExtraBold, trắng kem viền xanh lá đậm; từ khóa nhấn = khung xanh lá đậm chữ vàng champagne (xem 5b).
@@ -68,7 +68,7 @@ Chi tiết trang phục, bối cảnh, góc máy, cấu trúc từng trụ cột
 - **Không logo** trong suốt thân video (logo chỉ có ở outtro chung). **Không nhạc nền** trong thân video — chỉ giọng + SFX nhẹ (hook, tag, chuyển cảnh).
 - **Vùng an toàn cho MỌI chữ:** chữ nằm trong x 90–990, y 220–1600 (tránh UI trên/dưới & cột nút phải). Không chữ nào sát mép.
 - **Hook 0–3 s (theo mẫu "Học thạc sỹ – Tuổi U50 khó hay dễ?"):** dòng nhỏ Playfair 600i nghiêng → 2 dòng Playfair 800 IN HOA cỡ lớn → dòng phụ chữ giãn kèm gạch champagne 2 bên; tất cả **chữ vàng ánh kim** (gradient vàng sáng → champagne → vàng đậm, bóng mềm), không khung. Đặt nửa trên trên nền gradient xanh đậm; **gradient phía dưới cùng màu xanh** cho đồng bộ. Hình hook dịch xuống ~320 px để mặt người nằm dưới chữ. Hiện đủ từ khung 0, **không sub**. Visual = cắt nhanh ~0.3 s/cảnh, zoom-punch nhẹ, ưu tiên áo đỏ, tránh cảnh có logo trên tường.
-- **Tag tên:** thẻ NHỎ GỌN, sang trọng (≈ 620×214, tâm y ≈ 1300, 1/3 dưới khung): nền đỏ đậm #B81C18, viền ngoài champagne mảnh + viền chỉ trong, góc chữ L champagne, hạt kim cương giữa cạnh trên/dưới. Nội dung: "Cô Nguyễn Kim Phượng" (Playfair 800, kem) → kẻ mảnh có hạt kim cương → THẠC SỸ TÂM LÝ (in hoa, champagne) → Nhà sáng lập Hệ thống Candles Kids (kem, nhỏ — KHÔNG ghi "Trường Mầm Non" trong tag). Hiện kiểu "Doanh nghiệp". Không sub khi tag hiện.
+- **Tag tên (mẫu ĐÃ CHỐT – "tối giản kẻ chỉ, căn trái", xanh):** lower-third căn trái từ x=150, cao 225 px, tâm y ≈ 1300; nền **xanh lá đậm #064B3D** đậm ~94% rồi mờ dần sang phải (quét từ trái vào); vạch champagne dọc 4 px ở mép trái + 2 kẻ chỉ champagne ngang trên/dưới (300 px). Nội dung: "Cô Nguyễn Kim Phượng" (Playfair 800, kem, 54) → hạt kim cương + kẻ chỉ + THẠC SỸ TÂM LÝ (Be Vietnam Pro Bold in hoa, champagne) → "Nhà sáng lập Hệ thống Candles Kids" (Playfair 600i nghiêng, kem). KHÔNG ghi "Trường Mầm Non". Chữ hiện kiểu "Doanh nghiệp". Không sub khi tag hiện.
 - **Phụ đề:** Be Vietnam Pro ExtraBold ~74 px, **trắng kem #F4F0E6 viền xanh lá đậm #064B3D** (stroke 8); **nhịp ngắn** (2–6 từ/cụm, ưu tiên 1 dòng, tối đa 2); **highlight nhiều từ khóa** (gần như mỗi cụm 1 từ khóa) = khung xanh lá đậm, chữ vàng champagne #C6A45B. Vị trí **cao**: tâm y ≈ 1250 (cảnh 3 khung: ≈ 1515; cảnh có mặt ở vùng 1130–1380: hạ xuống ≈ 1470). Thân video có gradient xanh nhẹ từ y≈1050 xuống đáy (đồng bộ với hook).
 - **Source ngang:** ghép **3 khung xếp dọc** trên nền xanh + tiêu đề Playfair champagne phía trên (ví dụ "HỌC HỎI & ĐỔI MỚI"), khung trượt vào so le, kẻ champagne giữa các khung.
 - **B-roll** chọn theo nội dung lời thoại, chuyển cảnh mờ ~0.28 s, Ken Burns nhẹ (zoom 1.0→1.06). Cắt câu vấp/lặp, đoạn nói ngoài lề.

@@ -268,8 +268,8 @@ HOOKIMG = hook_layer()
 HSHIFT = 320
 
 class TagLine:
-    def __init__(self, txt, font, col, cy, t0, step=0.07, dur=0.55):
-        self.cy, self.t0, self.step, self.dur = cy, t0, step, dur
+    def __init__(self, txt, font, col, cy, t0, step=0.07, dur=0.55, lx=None, track=0):
+        self.cy, self.t0, self.step, self.dur, self.lx = cy, t0, step, dur, lx
         d0 = ImageDraw.Draw(Image.new('L', (8, 8))); self.sp = d0.textlength(' ', font=font)
         asc, desc = font.getmetrics(); self.h = asc + desc + 14; self.words = []
         for w in txt.split(' '):
@@ -279,7 +279,7 @@ class TagLine:
             self.words.append(im)
         self.total = sum(w.width for w in self.words) + self.sp * (len(self.words) - 1)
     def draw(self, im, t, fade=1.0):
-        x = W / 2 - self.total / 2; top = int(self.cy - self.h / 2)
+        x = (W / 2 - self.total / 2) if self.lx is None else self.lx; top = int(self.cy - self.h / 2)
         for i, w in enumerate(self.words):
             p = ease((t - self.t0 - i * self.step) / self.dur)
             if p > 0:
@@ -291,41 +291,34 @@ class TagLine:
                     im.alpha_composite(piece, (int(x), top + off))
             x += w.width + self.sp
 
-TY = 1300                                   # tâm thẻ, 1/3 dưới khung (mặt y≈660–820)
-RED = (0xB8, 0x1C, 0x18)
+TY = 1300                                   # tag lower-third tối giản kẻ chỉ, căn trái (mẫu đã chốt)
+TX, TH = 150, 225; TTOP = TY - 110
 T0 = TAG[0] + 0.3
-CW, CHH = 620, 214                          # thẻ nhỏ gọn, sang trọng
-TAGL = [TagLine('Cô Nguyễn Kim Phượng', FT(PF, 50), CREAM, TY - 50, T0, step=0.09, dur=0.6),
-        TagLine('THẠC SỸ TÂM LÝ', FT(BB, 25), CHAMP, TY + 22, T0 + 0.4, step=0.05),
-        TagLine('Nhà sáng lập Hệ thống Candles Kids', FT(BS, 24), CREAM, TY + 62, T0 + 0.55, step=0.025)]
+TAGL = [TagLine('Cô Nguyễn Kim Phượng', FT(PF, 54), CREAM, TTOP + 52, T0, step=0.09, dur=0.6, lx=TX + 26),
+        TagLine('THẠC SỸ TÂM LÝ', FT(BB, 25), CHAMP, TTOP + 118, T0 + 0.4, step=0.05, lx=TX + 172),
+        TagLine('Nhà sáng lập Hệ thống Candles Kids', FT('PlayfairVN-600i.ttf', 30), CREAM, TTOP + 172, T0 + 0.55, step=0.04, lx=TX + 26)]
+_xs = np.arange(W)[None, :].astype(np.float32)
+_PA = (np.clip(1 - (_xs - TX - 560) / 300, 0, 1) * (_xs >= TX))[0]          # nền xanh đậm mờ dần sang phải
 
 def diamond(d, cx, cy, r, col):
     d.polygon([(cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)], fill=col)
 
 def tag_layer(t):
     im = Image.new('RGBA', (W, H)); fade = 1 - ease_io((t - (TAG[1] - 0.35)) / 0.35)
-    pg = ease((t - TAG[0]) / 0.5)
+    pg = ease((t - TAG[0]) / 0.55)
     if pg > 0:
-        a = pg * fade; cw = int(CW * (0.9 + 0.1 * pg)); x0 = (W - cw) // 2; y0 = TY - CHH // 2 + int(14 * (1 - pg))
-        x1, y1 = x0 + cw, y0 + CHH
-        sh = Image.new('L', (W, H)); ImageDraw.Draw(sh).rectangle((x0, y0 + 8, x1, y1 + 8), fill=int(120 * a))
-        dark = Image.new('RGBA', (W, H), (30, 4, 4, 255)); dark.putalpha(sh.filter(ImageFilter.GaussianBlur(16))); im.alpha_composite(dark)
-        card = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(card)
-        d.rectangle((x0, y0, x1, y1), fill=RED + (int(238 * a),))
-        C = CHAMP + (int(255 * a),); Cs = CHAMP + (int(150 * a),)
-        d.rectangle((x0, y0, x1, y1), outline=C, width=2)                    # viền ngoài mảnh
-        d.rectangle((x0 + 9, y0 + 9, x1 - 9, y1 - 9), outline=Cs, width=1)    # viền trong chỉ mảnh
-        L = 26                                                                # góc trang trí
-        for cx, cy, sx, sy in [(x0 + 9, y0 + 9, 1, 1), (x1 - 9, y0 + 9, -1, 1), (x0 + 9, y1 - 9, 1, -1), (x1 - 9, y1 - 9, -1, -1)]:
-            d.line((cx, cy, cx + sx * L, cy), fill=C, width=3); d.line((cx, cy, cx, cy + sy * L), fill=C, width=3)
-        diamond(d, W // 2, y0, 6, C); diamond(d, W // 2, y1, 6, C)            # điểm nhấn giữa cạnh
-        im.alpha_composite(card)
+        reach = TX + (W - TX) * pg                                            # nền quét từ trái sang
+        al = (_PA * np.clip((reach - _xs[0]) / 120, 0, 1) * 240 * fade).astype(np.uint8)
+        m = Image.new('L', (W, H)); m.paste(Image.fromarray(np.tile(al, (TH, 1))), (0, TTOP))
+        pnl = Image.new('RGBA', (W, H), GREEN + (255,)); pnl.putalpha(m); im.alpha_composite(pnl)
+        d = ImageDraw.Draw(im); C = CHAMP + (int(255 * fade),)
+        d.line((TX, TTOP + TH / 2 - TH / 2 * pg, TX, TTOP + TH / 2 + TH / 2 * pg), fill=C, width=4)
+        L = int(300 * pg); d.line((TX, TTOP, TX + L, TTOP), fill=C, width=1); d.line((TX, TTOP + TH, TX + L, TTOP + TH), fill=C, width=1)
     for l in TAGL: l.draw(im, t, fade)
-    pr = ease((t - T0 - 0.3) / 0.6) * fade
+    pr = ease((t - T0 - 0.3) / 0.5) * fade
     if pr > 0:
-        d = ImageDraw.Draw(im); L = int(150 * pr); yy = TY - 6; C = CHAMP + (int(255 * fade),)
-        d.line((W / 2 - 12 - L, yy, W / 2 - 12, yy), fill=C, width=1); d.line((W / 2 + 12, yy, W / 2 + 12 + L, yy), fill=C, width=1)
-        diamond(d, W // 2, yy, 5, C)
+        d = ImageDraw.Draw(im); C = CHAMP + (int(255 * fade),); yy = TTOP + 118
+        diamond(d, TX + 34, yy, 5, C); d.line((TX + 46, yy, TX + 46 + int(110 * pr), yy), fill=C, width=1)
     return im
 
 # ------------------------------------------------------------ dựng khung hình
