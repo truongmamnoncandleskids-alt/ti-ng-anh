@@ -79,6 +79,7 @@ Chi tiết trang phục, bối cảnh, góc máy, cấu trúc từng trụ cột
 
 Render: `python3 scripts/outro.py OUT.mp4 [--dur 5] [--preview outro.png]` → 5 s, 1080×1920, 30 fps, có nhạc nền piano + pad ấm tự tổng hợp (không bản quyền) khớp nhịp chữ, reverb nhẹ, tắt dần cuối, ≈ −17 LUFS (`--silent` để bỏ). Mẫu khung cuối: `assets/outro_preview.png`.
 
+- Trên cùng: logo Candles Kids trong khung kem bo tròn viền champagne (luôn có trong outtro chung theo yêu cầu).
 - Ảnh: `assets/avatar_phuong_outro.jpg` (cô mặc vest trắng, cầm thẻ Giám khảo) — cắt tròn quanh mặt (`--face 657,860,520`), viền champagne vẽ vòng.
 - Nền xanh lá đậm #064B3D (sáng nhẹ ở giữa), chữ kem ấm, font Be Vietnam Pro đậm, căn giữa, theo thứ tự:
   **NGUYỄN KIM PHƯỢNG** → **Thạc sỹ Tâm lý** → Nhà sáng lập Hệ thống Trường Mầm Non / Candles Kids → đường kẻ champagne → **THEO DÕI CÔ PHƯỢNG** → Học hỏi mỗi ngày – / Lan tỏa giá trị tốt đẹp → trái tim champagne (đập nhẹ).

@@ -48,6 +48,16 @@ def avatar(R=470):
 AV = avatar(); AVR = AV.width
 
 
+def logo_pill(w=300):
+    lg = Image.open(os.path.join(A, 'logo_candleskids.png')).convert('RGBA'); lg = lg.resize((w, int(lg.height * w / lg.width)), Image.LANCZOS)
+    pw, ph = w + 56, lg.height + 30; o = Image.new('RGBA', (pw, ph)); d = ImageDraw.Draw(o)
+    d.rounded_rectangle((0, 0, pw - 1, ph - 1), ph // 2, fill=CREAM + (255,), outline=CHAMP + (255,), width=3)
+    o.alpha_composite(lg, (28, 15)); return o
+
+
+LOGO = logo_pill()
+
+
 # ---------------------------------------------------------------- chữ: kiểu "Doanh nghiệp"
 class Line:
     """Một dòng chữ; mỗi từ trượt lên từ sau mặt nạ chân chữ, so le theo từ."""
@@ -106,6 +116,11 @@ def frame(t):
     z = 1 + 0.025 * t / a.dur; bw, bh = int(W * z), int(H * z)
     im = BG.resize((bw, bh), Image.BILINEAR).crop(((bw - W) // 2, (bh - H) // 2, (bw - W) // 2 + W, (bh - H) // 2 + H))
     d = ImageDraw.Draw(im)
+    # logo trường phía trên avatar: hiện dần + trượt xuống nhẹ
+    pg = ease(t / 0.55)
+    if pg > 0:
+        lg = LOGO.copy(); lg.putalpha(lg.getchannel('A').point(lambda v: int(v * pg)))
+        im.alpha_composite(lg, (int(W / 2 - LOGO.width / 2), int(215 - LOGO.height / 2 - 18 * (1 - pg))))
     # avatar: phóng nhẹ + hiện dần, viền champagne vẽ vòng
     pa = ease(t / 0.6)
     if pa > 0:
