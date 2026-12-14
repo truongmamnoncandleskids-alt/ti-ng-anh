@@ -77,7 +77,7 @@ Chi tiết trang phục, bối cảnh, góc máy, cấu trúc từng trụ cột
 
 ## 7. Outtro CHUNG của kênh (mẫu đã chốt — một mẫu cho cả 3 trụ cột)
 
-Render: `python3 scripts/outro.py OUT.mp4 [--dur 5] [--preview outro.png]` → 5 s, 1080×1920, 30 fps, có âm thanh nhẹ tự tạo (`--silent` để bỏ). Mẫu khung cuối: `assets/outro_preview.png`.
+Render: `python3 scripts/outro.py OUT.mp4 [--dur 5] [--preview outro.png]` → 5 s, 1080×1920, 30 fps, có nhạc nền piano + pad ấm tự tổng hợp (không bản quyền) khớp nhịp chữ, reverb nhẹ, tắt dần cuối, ≈ −17 LUFS (`--silent` để bỏ). Mẫu khung cuối: `assets/outro_preview.png`.
 
 - Ảnh: `assets/avatar_phuong_outro.jpg` (cô mặc vest trắng, cầm thẻ Giám khảo) — cắt tròn quanh mặt (`--face 657,860,520`), viền champagne vẽ vòng.
 - Nền xanh lá đậm #064B3D (sáng nhẹ ở giữa), chữ kem ấm, font Be Vietnam Pro đậm, căn giữa, theo thứ tự:

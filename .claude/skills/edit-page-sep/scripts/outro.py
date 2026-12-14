@@ -129,23 +129,51 @@ def frame(t):
 
 # ---------------------------------------------------------------- âm thanh tự tạo (nhẹ, không dùng thư viện ngoài)
 def sfx():
-    n = int(a.dur * SR); out = np.zeros(n)
-    def add(sig, at, g):
-        i = int(at * SR); j = min(n, i + len(sig)); out[i:j] += g * sig[:j - i]
+    """Nhạc nền piano + pad ấm (Đô trưởng, tự tổng hợp — không bản quyền) khớp nhịp chữ, kèm tiếng lướt/chuông rất nhẹ."""
+    n = int(a.dur * SR); L = np.zeros(n); R = np.zeros(n)
+    hz = lambda m: 440.0 * 2 ** ((m - 69) / 12)            # MIDI -> Hz
+    def add(sig, at, g, pan=0.0):
+        i = int(at * SR); j = min(n, i + len(sig))
+        if j > i:
+            L[i:j] += g * (1 - pan) * sig[:j - i]; R[i:j] += g * (1 + pan) * sig[:j - i]
+    def piano(m, d=3.0):
+        tt = np.arange(int(d * SR)) / SR; f = hz(m)
+        sig = sum(amp * np.sin(2 * math.pi * f * h * tt) * np.exp(-tt * (2.2 + 1.3 * h)) for h, amp in ((1, 1), (2, .45), (3, .2), (4, .1)))
+        return sig * np.minimum(1, tt / 0.006)
+    def pad(ms, d):
+        tt = np.arange(int(d * SR)) / SR; sig = np.zeros_like(tt)
+        for m in ms:
+            for det in (-0.12, 0.12):
+                sig += np.sin(2 * math.pi * hz(m + det) * tt) + 0.25 * np.sin(2 * math.pi * 2 * hz(m + det) * tt)
+        env = np.minimum(1, tt / 0.9) * np.minimum(1, (d - tt) / 0.9)
+        return sig / (2 * len(ms)) * env
     def swish(d=0.5):
         m = int(d * SR); nz = np.random.default_rng(1).standard_normal(m)
-        env = np.sin(np.linspace(0, math.pi, m)) ** 2
-        k = np.ones(40) / 40; return np.convolve(nz, k, 'same') * env
-    def chime(f, d=1.4):
-        tt = np.arange(int(d * SR)) / SR
-        return (np.sin(2 * math.pi * f * tt) + 0.35 * np.sin(2 * math.pi * 2 * f * tt) + 0.15 * np.sin(2 * math.pi * 3 * f * tt)) * np.exp(-tt * 3.2)
-    add(swish(0.6), 0.0, 0.25); add(chime(659.25), T0 + 0.05, 0.16); add(chime(987.77), T0 + 0.12, 0.10)
-    add(swish(0.45), T0 + 1.2, 0.18); add(chime(783.99), HEART_T, 0.14); add(chime(1174.66), HEART_T + 0.07, 0.08)
-    out = out / max(1e-6, np.abs(out).max()) * 0.5
+        return np.convolve(nz, np.ones(60) / 60, 'same') * np.sin(np.linspace(0, math.pi, m)) ** 2
+    # pad: Cmaj9 -> Fmaj7(9) -> Cmaj9
+    add(pad([48, 55, 64, 71, 74], 2.6), 0.0, 0.55, -0.15); add(pad([41, 53, 57, 64, 67], 1.6), 2.2, 0.5, 0.15)
+    add(pad([48, 55, 64, 67, 72], 1.7), 3.3, 0.5, -0.1)
+    add(piano(36, 4.5), 0.0, 0.35); add(piano(29, 2.5), 2.25, 0.3); add(piano(36, 2.0), 3.3, 0.3)
+    # giai điệu piano khớp nhịp chữ xuất hiện
+    for at, m, g, pn in [(T0, 76, .5, -.3), (T0 + .14, 79, .42, -.1), (T0 + .3, 83, .38, .1), (T0 + .48, 84, .4, .3),
+                         (T0 + 1.25, 81, .42, .2), (T0 + 1.45, 79, .38, -.1), (T0 + 1.7, 77, .36, -.3), (T0 + 1.95, 76, .38, 0),
+                         (HEART_T, 79, .42, -.2), (HEART_T + .12, 84, .45, .2), (HEART_T + .3, 88, .32, 0)]:
+        add(piano(m), at, g, pn)
+    add(swish(0.7), 0.0, 0.10); add(swish(0.45), T0 + 1.2, 0.07)
+    # reverb nhẹ (IR nhiễu tắt dần, chập bằng FFT)
+    rng = np.random.default_rng(7); ir_n = int(1.6 * SR); tt = np.arange(ir_n) / SR
+    for ch in (L, R):
+        ir = rng.standard_normal(ir_n) * np.exp(-tt * 3.0); ir[0] = 0
+        m = 1 << int(np.ceil(np.log2(n + ir_n)))
+        wet = np.fft.irfft(np.fft.rfft(ch, m) * np.fft.rfft(ir, m), m)[:n]
+        ch += wet / np.abs(ir).sum() * 6
+    fade = np.minimum(1, (a.dur - np.arange(n) / SR) / 0.9)
+    L *= fade; R *= fade
+    pk = max(1e-6, np.abs(L).max(), np.abs(R).max()); L /= pk / 0.6; R /= pk / 0.6
     fn = a.out + '.sfx.wav'
     with wave.open(fn, 'wb') as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
-        s = (out * 32767).astype(np.int16); w.writeframes(np.stack([s, s], 1).tobytes())
+        w.writeframes(np.stack([(L * 32767).astype(np.int16), (R * 32767).astype(np.int16)], 1).tobytes())
     return fn
 
 
