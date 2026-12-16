@@ -1,4 +1,4 @@
-# Mẫu tham khảo: pipeline video "Tại sao tháng nào Candles Kids cũng tổ chức dã ngoại" (polaroid, sub đen trắng + icon, tag phía trên, chèn clip bé nói giữ tiếng).
+# Mẫu tham khảo: video "Tại sao tháng nào Candles Kids cũng tổ chức dã ngoại" (polaroid, sub trơn cố định dưới, từ khóa vàng kiểu hook phía trên, tag phía trên, chèn clip bé nói giữ tiếng).
 """Dựng 'Tại sao tháng nào Candles Kids cũng tổ chức dã ngoại' — EDIT PAGE SẾP.
 Hook 0–3s (cắt nhanh + text hook vàng, không sub) → tag tên phía trên (mẫu xanh đã chốt) →
 B-roll + sub ĐEN TRẮNG (chữ trắng viền đen, highlight hộp trắng chữ đen, icon nơi chốn/thời gian) →
@@ -48,10 +48,10 @@ def back(p):
     p = min(1, max(0, p)); c = 1.4; return 1 + (c + 1) * (p - 1) ** 3 + c * (p - 1) ** 2
 
 # ------------------------------------------------------------ icon (vẽ bằng PIL, supersample)
-def icon(kind, D):
+def icon(kind, D, bg=BLACK_, fg=WHITE):
     s = 4; n = D * s; im = Image.new('RGBA', (n, n)); d = ImageDraw.Draw(im)
-    d.ellipse((0, 0, n - 1, n - 1), fill=BLACK_ + (255,)); d.ellipse((s * 3, s * 3, n - 1 - s * 3, n - 1 - s * 3), outline=WHITE + (255,), width=s * 2)
-    c = n / 2; u = n / 100; Wt = WHITE + (255,); Bk = BLACK_ + (255,)
+    d.ellipse((0, 0, n - 1, n - 1), fill=bg + (255,)); d.ellipse((s * 3, s * 3, n - 1 - s * 3, n - 1 - s * 3), outline=fg + (255,), width=s * 2)
+    c = n / 2; u = n / 100; Wt = fg + (255,); Bk = bg + (255,)
     if kind == 'pin':
         d.ellipse((c - 20 * u, 22 * u, c + 20 * u, 62 * u), fill=Wt); d.polygon([(c - 17 * u, 50 * u), (c + 17 * u, 50 * u), (c, 80 * u)], fill=Wt)
         d.ellipse((c - 8 * u, 34 * u, c + 8 * u, 50 * u), fill=Bk)
@@ -174,7 +174,53 @@ def render_sub(txt, fs0=76):
     sh = im.getchannel('A').filter(ImageFilter.GaussianBlur(7)).point(lambda v: int(v * 0.45))
     out = Image.new('RGBA', im.size); shadow = Image.new('RGBA', im.size, (0, 0, 0, 255)); shadow.putalpha(sh)
     out.alpha_composite(shadow, (0, 4)); out.alpha_composite(im); return out
-SUBIMG = [render_sub(t) for _, _, t in SUBS]
+SUBF = FT(BX, 64)
+def render_plain(txt):                      # phụ đề chạy tự nhiên: trắng viền đen, không highlight, cố định phía dưới
+    lines = [re.sub(r'\s+', ' ', plain(l)).strip() for l in txt.split('/')]
+    d0 = ImageDraw.Draw(Image.new('L', (8, 8))); fs = 64; f = SUBF
+    while max(d0.textlength(l, font=f) for l in lines) > 900 and fs > 48: fs -= 2; f = FT(BX, fs)
+    lh = int(fs * 1.34); im = Image.new('RGBA', (W, lh * len(lines) + 30)); d = ImageDraw.Draw(im)
+    for r, l in enumerate(lines):
+        d.text(((W - d0.textlength(l, font=f)) / 2, 12 + r * lh), l, font=f, fill=WHITE, stroke_width=7, stroke_fill=BLACK_)
+    sh = im.getchannel('A').filter(ImageFilter.GaussianBlur(7)).point(lambda v: int(v * 0.45))
+    out = Image.new('RGBA', im.size); shadow = Image.new('RGBA', im.size, (0, 0, 0, 255)); shadow.putalpha(sh)
+    out.alpha_composite(shadow, (0, 4)); out.alpha_composite(im); return out
+SUBIMG = [render_plain(t) for _, _, t in SUBS]
+SUB_Y = 1515
+
+# từ khóa nhảy lên phía trên (hộp trắng chữ đen IN HOA + icon nơi chốn/thời gian)
+def kw_img_box(txt, ic):
+    txt = txt.rstrip('.,!?').upper(); d0 = ImageDraw.Draw(Image.new('L', (8, 8))); fs = 62; f = FT(BX, fs)
+    D = int(fs * 1.15) if ic else 0; gap = 16 if ic else 0
+    while d0.textlength(txt, font=f) + D + gap + 64 > 900 and fs > 40: fs -= 2; f = FT(BX, fs); D = int(fs * 1.15) if ic else 0
+    tw = d0.textlength(txt, font=f); w = int(tw + D + gap + 64); h = int(fs * 1.62)
+    im = Image.new('RGBA', (w + 24, h + 28))
+    sh = Image.new('L', im.size); ImageDraw.Draw(sh).rounded_rectangle((12, 18, w + 12, h + 18), 22, fill=140)
+    s2 = Image.new('RGBA', im.size, (0, 0, 0, 255)); s2.putalpha(sh.filter(ImageFilter.GaussianBlur(9))); im.alpha_composite(s2)
+    d = ImageDraw.Draw(im); d.rounded_rectangle((8, 8, w + 8, h + 8), 22, fill=WHITE + (255,), outline=BLACK_ + (255,), width=4)
+    x = 8 + 32
+    if ic: im.alpha_composite(icon(ic, D), (int(x), int(8 + (h - D) / 2))); x += D + gap
+    d.text((x, 8 + (h - fs * 1.22) / 2), txt, font=f, fill=BLACK_)
+    return im
+KW = []
+for a0, a1, t in SUBS:
+    m_ = re.search(r'\[(\w+)\]\{([^}]*)\}', t) or re.search(r'()\{([^}]*)\}', t)
+    if not m_: continue
+    ic, k = m_.group(1) or None, m_.group(2)
+    if KW and KW[-1][2] == k.rstrip('.,!?').upper() and a0 - KW[-1][1] < 0.3: KW[-1][1] = a1; continue
+    KW.append([a0, a1, k.rstrip('.,!?').upper(), ic])
+KWIMG = None
+KW_Y = 232
+def kw_layer(t, im):
+    for j, (a0, a1, k, ic) in enumerate(KW):
+        if a0 <= t < a1:
+            p = back((t - a0) / 0.28); al = min(1, (t - a0) / 0.12)
+            cont = j + 1 < len(KW) and KW[j + 1][0] - a1 < 0.05
+            if not cont: al *= 1 - ease_io((t - (a1 - 0.15)) / 0.15)
+            s = KWIMG[j]; dy = int(26 * (1 - ease((t - a0) / 0.4))); al = min(al, ease((t - a0) / 0.35) if not (j and KW[j - 1][1] >= a0 - 0.05) else al)
+            s2 = s.copy()
+            if al < 1: s2.putalpha(s2.getchannel('A').point(lambda v: int(v * al)))
+            im.alpha_composite(s2, (int((W - s2.width) / 2), KW_Y + dy))
 
 # ------------------------------------------------------------ B-roll
 def fdur(p): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p]))
@@ -206,8 +252,8 @@ class Clip:
     def close(self):
         if self.p: self.p.stdout.close(); self.p.kill(); self.p = None
 
-PW, PHh = 768, 432                          # ảnh trong polaroid (16:9)
-BRD, CAPH = 24, 100
+PW, PHh = 660, 371                          # ảnh trong polaroid (16:9)
+BRD, CAPH = 22, 92
 CARD = (PW + 2 * BRD, PHh + BRD + CAPH)
 def _bg():
     y, x = np.mgrid[0:H, 0:W]; r = np.sqrt(((x - W / 2) / W) ** 2 + ((y - H * 0.42) / H) ** 2)
@@ -217,7 +263,7 @@ PBG = None
 
 class Pola:
     """1–2 ảnh polaroid (source ngang) trên nền xanh, rơi nhẹ vào khung + chú thích & ngày."""
-    POS = [((530, 520), -2.4), ((550, 1086), 2.0)]
+    POS = [((532, 690), -2.4), ((550, 1178), 2.0)]
     def __init__(self, items, dur):
         global PBG
         if PBG is None: PBG = _bg()
@@ -226,7 +272,7 @@ class Pola:
         self.caps = []; self.shadows = []
         for j, (n, tin, cap, date) in enumerate(items):
             cp = Image.new('RGBA', (CARD[0], CAPH)); d = ImageDraw.Draw(cp)
-            f1 = FT(PI, 42); f2 = FT(BB, 27); d0 = ImageDraw.Draw(Image.new('L', (8, 8)))
+            f1 = FT(PI, 38); f2 = FT(BB, 27); d0 = ImageDraw.Draw(Image.new('L', (8, 8)))
             d.text((BRD + 6, 18), cap, font=f1, fill=CHAR)
             dw = d0.textlength(date, font=f2); D = 40
             x2 = CARD[0] - BRD - 8 - dw; d.text((x2, 32), date, font=f2, fill=CHAR)
@@ -346,6 +392,24 @@ def gold_text(t, f, track=0):
     sh.putalpha(a.filter(ImageFilter.GaussianBlur(9)).point(lambda v: int(v * 0.75)))
     sh.alpha_composite(o, (20, 20)); return sh
 
+def kw_img(txt, ic):                        # từ khóa vàng ánh kim kiểu hook (Playfair 800) + icon tròn champagne
+    o = gold_text(txt, FT(PF, 100), track=2)
+    cap = 800 if ic else 900
+    if o.width - 40 > cap: o = o.resize((int(o.width * cap / (o.width - 40)), int(o.height * cap / (o.width - 40))), Image.LANCZOS)
+    g = Image.new('RGBA', (o.width, o.height + 26)); g.alpha_composite(o)
+    dd = ImageDraw.Draw(g); cx = g.width / 2; yl = o.height + 8
+    dd.line((cx - 120, yl, cx - 14, yl), fill=CHAMP + (255,), width=3); dd.line((cx + 14, yl, cx + 120, yl), fill=CHAMP + (255,), width=3)
+    dd.polygon([(cx, yl - 6), (cx + 6, yl), (cx, yl + 6), (cx - 6, yl)], fill=CHAMP + (255,)); o = g
+    if not ic: return o
+    D = 84; im = Image.new('RGBA', (o.width + D + 14, max(o.height, D + 40)))
+    ico = icon(ic, D, bg=CHAMP, fg=GREEN)
+    sh = Image.new('RGBA', (D + 30, D + 30)); a = Image.new('L', sh.size); a.paste(ico.getchannel('A'), (15, 20))
+    sh.putalpha(a.filter(ImageFilter.GaussianBlur(7)).point(lambda v: int(v * 0.6))); im.alpha_composite(sh, (5, int((im.height - D) / 2) - 15))
+    im.alpha_composite(ico, (20, int((im.height - D) / 2) - 4)); im.alpha_composite(o, (D + 14, int((im.height - o.height) / 2))); return im
+KWIMG = [kw_img(k, ic) for _, _, k, ic in KW]
+_yt = np.arange(H)[:, None].astype(np.float32)
+_gt = np.where(_yt < 400, 0.88, np.clip(1 - (_yt - 400) / 280, 0, 1) ** 1.3 * 0.88)
+TOPG = Image.fromarray(np.dstack([np.full((H, W), c, np.uint8) for c in GREEN] + [np.broadcast_to(_gt * 255, (H, W)).astype(np.uint8)]), 'RGBA')
 HSHIFT = 500
 def hook_layer():
     im = Image.new('RGBA', (W, H))
@@ -476,12 +540,14 @@ def render(out, t0, t1, frames=None):
             im.alpha_composite(HOOKIMG)
         else:
             im.alpha_composite(BOTTOM)
+            if not (TAG[0] <= t < TAG[1]): im.alpha_composite(TOPG)
             sticker_layer(t, im)
+            if not (TAG[0] <= t < TAG[1]): kw_layer(t, im)
             if TAG[0] <= t < TAG[1]: tag_layer(t, im)
             else:
                 k, p = sub_at(t)
                 if k is not None:
-                    si = SUBIMG[k]; cy = shot_y(t)
+                    si = SUBIMG[k]; cy = SUB_Y
                     y = int(cy - si.height / 2 + 14 * (1 - p))
                     s2 = si if p >= 1 else si.copy()
                     if p < 1: s2.putalpha(si.getchannel('A').point(lambda v: int(v * p)))
