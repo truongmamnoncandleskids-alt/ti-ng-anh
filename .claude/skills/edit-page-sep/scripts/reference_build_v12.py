@@ -1,4 +1,4 @@
-# Mẫu tham khảo: video "Tại sao tháng nào Candles Kids cũng tổ chức dã ngoại" (polaroid, sub trơn cố định dưới, từ khóa vàng kiểu hook, tag phía trên 5s, RampClip tốc độ cong, chèn clip bé nói giữ tiếng).
+# Mẫu tham khảo: video "Tại sao tháng nào Candles Kids cũng tổ chức dã ngoại" (polaroid, sub trơn cố định dưới, từ khóa vàng kiểu hook, tag phía trên 5s, hook dịch riêng từng cảnh, RampClip, chèn clip bé nói giữ tiếng).
 """Dựng 'Tại sao tháng nào Candles Kids cũng tổ chức dã ngoại' — EDIT PAGE SẾP.
 Hook 0–3s (cắt nhanh + text hook vàng, không sub) → tag tên phía trên (mẫu xanh đã chốt) →
 B-roll + sub ĐEN TRẮNG (chữ trắng viền đen, highlight hộp trắng chữ đen, icon nơi chốn/thời gian) →
@@ -349,7 +349,7 @@ for sh in SHOTS:
     key = f'{inv(sh[0]):.2f}'
     sh[4] = 1490 if isinstance(sh[2], tuple) else SUBY_FIX.get(key, SUBY.get(key, 1250))
 
-HOOK = [('B06', 0.4), ('P31', 0.8), ('B07', 1.0), ('P24', 1.0), ('B04', 1.2), ('P21', 0.5), ('P30', 2.0), ('B05', 1.5), ('P10', 0.5), ('P42', 2.0)]
+HOOK = [('B06', 0.4, 105), ('P31', 0.8, 280), ('B07', 1.0, 380), ('P24', 1.0, 205), ('B04', 1.2, 155), ('P21', 0.5, 155), ('P30', 2.0, 300), ('B05', 1.5, 80), ('P10', 0.5, 205), ('P42', 2.0, 255)]   # (source, in, dịch xuống px: mặt bé ≈ y1180, ngay dưới chữ hook)
 HK = HOOK_END / len(HOOK)
 
 class RampClip(Clip):
@@ -541,7 +541,7 @@ def render(out, t0, t1, frames=None):
             if key not in live: live[key] = Clip(HOOK[k][0], HOOK[k][1], HK, zoom=(1.12, 1.0))
             for kk in [x for x in live if isinstance(x, tuple) and x[1] < k]: live.pop(kk).close()
             fr = live[key].get(lt)
-            sf = np.empty_like(fr); sf[:] = (np.array(GREEN) * 0.8).astype(np.uint8); sf[HSHIFT:] = fr[:-HSHIFT]; fr = sf
+            sf = np.empty_like(fr); sf[:] = (np.array(GREEN) * 0.8).astype(np.uint8); hs = HOOK[k][2]; sf[hs:] = fr[:H - hs]; fr = sf
             if t > HOOK_END - 0.12:
                 a = (t - (HOOK_END - 0.12)) / 0.12; fr = (fr * (1 - a) + base * a).astype(np.uint8)
         else:
