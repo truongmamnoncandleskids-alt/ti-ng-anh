@@ -74,6 +74,15 @@ Chi tiết trang phục, bối cảnh, góc máy, cấu trúc từng trụ cột
 - **B-roll** chọn theo nội dung lời thoại; **mỗi source chỉ dùng 1 lần trong thân video (không lặp)**; **nhịp không quá nhanh: ~2.5–4.5 s/cảnh** (chỉ hook mới cắt nhanh); chuyển cảnh mờ ~0.35 s, Ken Burns nhẹ (zoom 1.0→1.06). Cắt câu vấp/lặp, đoạn nói ngoài lề và **mọi tiếng nói nền lọt vào (đếm "2, 3", nhắc bài…)** — nghe kỹ các khoảng lặng giữa câu.
 - **SFX (không nhạc nền):** hook = thump + swish nhẹ mỗi nhịp cắt; tag = chime; mỗi chuyển cảnh B-roll = whoosh rất nhẹ (≈ −30 dB); cảnh 3 khung = swish + tick nhỏ khi từng khung trượt vào; từ khóa chính = tiếng chuông nhỏ; khi quay lại nhân vật = whoosh nhẹ. Tất cả thấp hơn giọng rõ rệt.
 - Mẫu pipeline đầy đủ theo các quy tắc trên: `scripts/reference_build_v11.py`.
+- **Biến thể theo brief (video "Tại sao tháng nào Candles Kids cũng tổ chức dã ngoại", mẫu `scripts/reference_build_v12.py`):**
+  - *Hook 5 dòng:* "Tại sao tháng nào" (600i) / CANDLES KIDS / CŨNG TỔ CHỨC / DÃ NGOẠI (to nhất) / — CHO CÁC CON? —; hình hook dịch xuống ~500 px, gradient xanh đặc tới y≈820.
+  - *Tag tên phía trên:* cùng mẫu xanh đã chốt nhưng đặt đỉnh y≈252 (trên đầu nhân vật) khi brief ghi "tag tên lên phía trên".
+  - *Phụ đề đen trắng:* chữ trắng viền đen (stroke 8), highlight = hộp trắng viền đen chữ đen; **icon tròn đen viền trắng** trước từ chỉ nơi chốn/thời gian (pin = địa điểm, lịch = tháng/năm, đồng hồ = giờ, xe buýt = chuyến đi/phương tiện, khiên = an toàn, địa cầu = thế giới, bát = đồ ăn, sách = lớp học, trường, ngôi sao).
+  - *Source ngang → cặp polaroid:* 2 khung polaroid trắng (ảnh 768×432 16:9) xếp dọc nghiêng ±2.5° trên nền xanh, rơi nhẹ vào (scale 1.18→1, so le 0.38 s) + tiếng "tách"; chú thích Playfair 600i + icon lịch "Tháng MM/YYYY" lấy từ metadata ngày quay; sub ở y≈1490.
+  - *Nhãn địa điểm:* thẻ trắng viền đen, icon pin + tên địa điểm + icon lịch ngày (ví dụ "Công viên Văn hóa Đầm Sen · 15.12.2026"), bật ra kèm tiếng pop, không che biển tên/mặt.
+  - *Clip bé nói:* GIỮ NGUYÊN TIẾNG bé, cắt bỏ phần thừa, chèn vào giữa thoại tại khoảng nghỉ giữa câu (chọn câu bé nói hợp ý đoạn thoại; câu chào kết như "Tạm biệt tất cả mọi người!" đặt cuối trước outro); cân âm lượng bằng giọng chính, hình khớp tiếng, có phụ đề. Clip bé nói không rõ chữ thì không dùng tiếng (và không dùng làm B-roll câm).
+  - *Nhân vật trong source:* ưu tiên dùng TẤT CẢ các cảnh có cô Phượng (cô MC áo trắng) trong source; bỏ cảnh giáo viên tự quay selfie cầm mic.
+  - Vị trí sub tự động tránh mặt theo từng cảnh (haar, chọn 1100/1250/1400/1460) rồi duyệt bằng mock từng cảnh.
 
 **Từ khóa / nhãn:** 1–3 cụm/video, ngắn; không tô màu gần như mọi câu.
 
