@@ -76,13 +76,13 @@ Chi tiết trang phục, bối cảnh, góc máy, cấu trúc từng trụ cột
 - Mẫu pipeline đầy đủ theo các quy tắc trên: `scripts/reference_build_v11.py`.
 - **Biến thể theo brief (video "Tại sao tháng nào Candles Kids cũng tổ chức dã ngoại", mẫu `scripts/reference_build_v12.py`):**
   - *Hook 5 dòng:* "Tại sao tháng nào" (600i) / CANDLES KIDS / CŨNG TỔ CHỨC / DÃ NGOẠI (to nhất) / — CHO CÁC CON? —; hình hook dịch xuống ~500 px, gradient xanh đặc tới y≈820.
-  - *Tag tên phía trên:* cùng mẫu xanh đã chốt nhưng đặt đỉnh y≈252 (trên đầu nhân vật) khi brief ghi "tag tên lên phía trên". **Tag hiển thị LÂU (~7–8 s, từ sau hook tới hết câu mở đầu, ví dụ 3.05→10.95 s)**; phụ đề các câu trong lúc tag hiện được bỏ, chạy lại ngay khi tag tắt.
+  - *Tag tên phía trên:* cùng mẫu xanh đã chốt nhưng đặt đỉnh y≈252 (trên đầu nhân vật) khi brief ghi "tag tên lên phía trên". **Tag hiển thị 5 s (ví dụ 3.05→8.05 s)**; phụ đề các câu trong lúc tag hiện được bỏ, chạy lại ngay khi tag tắt.
   - *Phụ đề đen trắng (bản chốt):* phụ đề **chạy tự nhiên, KHÔNG highlight**, chữ trắng viền đen (Be Vietnam Pro ExtraBold 64, stroke 7), **cố định phía dưới** (tâm y≈1515).
   - *Từ khóa nhảy lên PHÍA TRÊN, hợp vibe intro:* chữ **vàng ánh kim Playfair 800 IN HOA** (giống hook, bóng mềm) + gạch champagne 2 bên có hạt kim cương bên dưới; từ nơi chốn/thời gian có **icon tròn champagne, nét xanh** (pin = địa điểm, lịch = tháng/năm, đồng hồ = giờ, xe buýt = chuyến đi/phương tiện, khiên = an toàn, địa cầu = thế giới, bát = đồ ăn, sách = lớp học, trường, ngôi sao); đặt y≈232 trên dải gradient xanh đậm phía trên (đặc tới y≈400, mờ hết ở ≈680); hiện trượt lên + mờ dần (không bật nảy, không hộp trắng).
   - *Source ngang → cặp polaroid:* 2 khung polaroid trắng (ảnh 660×371 16:9, tâm y≈690 và ≈1178, chừa chỗ từ khóa phía trên & sub phía dưới) xếp dọc nghiêng ±2.5° trên nền xanh, rơi nhẹ vào (scale 1.18→1, so le 0.38 s) + tiếng "tách"; chú thích Playfair 600i + icon lịch "Tháng MM/YYYY" lấy từ metadata ngày quay; sub ở y≈1490.
   - *Nhãn địa điểm:* thẻ trắng viền đen, icon pin + tên địa điểm + icon lịch ngày (ví dụ "Công viên Văn hóa Đầm Sen · 15.12.2026"), bật ra kèm tiếng pop, không che biển tên/mặt.
   - *Clip bé nói:* GIỮ NGUYÊN TIẾNG bé, cắt bỏ phần thừa, chèn vào giữa thoại tại khoảng nghỉ giữa câu (chọn câu bé nói hợp ý đoạn thoại; câu chào kết như "Tạm biệt tất cả mọi người!" đặt cuối trước outro); cân âm lượng bằng giọng chính, hình khớp tiếng, có phụ đề. Clip bé nói không rõ chữ thì không dùng tiếng (và không dùng làm B-roll câm).
-  - *Nhân vật trong source:* ưu tiên dùng TẤT CẢ các cảnh có cô Phượng (cô MC áo trắng) trong source; bỏ cảnh giáo viên tự quay selfie cầm mic.
+  - *Nhân vật trong source:* ưu tiên dùng TẤT CẢ các cảnh có cô Phượng (cô MC áo trắng) trong source và **đưa lên sớm** — phủ ngay câu mở đầu sau tag (ví dụ "đằng sau mỗi chuyến đi…"); bỏ cảnh giáo viên tự quay selfie cầm mic.
   - Vị trí sub tự động tránh mặt theo từng cảnh (haar, chọn 1100/1250/1400/1460) rồi duyệt bằng mock từng cảnh.
 
 **Từ khóa / nhãn:** 1–3 cụm/video, ngắn; không tô màu gần như mọi câu.

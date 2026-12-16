@@ -1,4 +1,4 @@
-# Mẫu tham khảo: video "Tại sao tháng nào Candles Kids cũng tổ chức dã ngoại" (polaroid, sub trơn cố định dưới, từ khóa vàng kiểu hook phía trên, tag phía trên hiển thị lâu, chèn clip bé nói giữ tiếng).
+# Mẫu tham khảo: video "Tại sao tháng nào Candles Kids cũng tổ chức dã ngoại" (polaroid, sub trơn cố định dưới, từ khóa vàng kiểu hook phía trên, tag phía trên 5s, cảnh cô áo trắng đưa lên đầu, chèn clip bé nói giữ tiếng).
 """Dựng 'Tại sao tháng nào Candles Kids cũng tổ chức dã ngoại' — EDIT PAGE SẾP.
 Hook 0–3s (cắt nhanh + text hook vàng, không sub) → tag tên phía trên (mẫu xanh đã chốt) →
 B-roll + sub ĐEN TRẮNG (chữ trắng viền đen, highlight hộp trắng chữ đen, icon nơi chốn/thời gian) →
@@ -38,7 +38,7 @@ def inv(tn):
 DUR = round(ORIG_DUR + sum(b1 - b0 for _, _, b0, b1, *_ in INS), 3)
 BLACK = (16.70, me(126.217))
 HOOK_END = 3.0
-TAG = (3.05, 10.95)
+TAG = (3.05, 8.05)
 
 def ease(p):
     p = min(1, max(0, p)); return 1 - (1 - p) ** 4
@@ -308,6 +308,7 @@ class Pola:
 
 # shot list: (thời gian bắt đầu, source | ('pola', [(src, in, chú thích, ngày)…]), in-point)
 PLAN = [  # mỗi source chỉ dùng 1 lần trong thân video
+    (11.19, 'P07', 0.3), (13.11, 'P05', 0.3), (14.73, 'P04', 0.8),   # cảnh cô áo trắng đưa lên đầu
     (16.70, 'P01', 0.3), (19.11, 'L05', 0.5),
     (21.33, ('pola', [('L08', 0.5, 'Tận tay khám phá', 'Tháng 06/2025'), ('L09', 0.3, 'Ngắm khu vườn thú', 'Tháng 06/2025')]), 0),
     (25.53, 'L07', 0.3), (28.49, 'P02', 0.5),
@@ -318,10 +319,10 @@ PLAN = [  # mỗi source chỉ dùng 1 lần trong thân video
     (51.05, 'P30', 1.0), (54.57, 'P32', 1.0),
     (58.05, 'P35', 1.0), (60.67, 'P40', 0.5),
     (62.81, ('pola', [('L18', 0.5, 'Say mê nặn bột', 'Tháng 01/2026'), ('L17', 0.3, 'Lớp học giữa thiên nhiên', 'Tháng 01/2026')]), 0),
-    (69.15, 'P06', 0.5), (71.17, 'P04', 0.8),
+    (69.15, 'P06', 0.5),
     (72.71, 'P38', 0.5), (75.03, 'P26', 0.5),
     (78.11, 'P41', 0.3),
-    (80.77, 'P07', 0.3), (83.51, 'P05', 0.3),
+    (80.77, 'P17', 0.3), (83.51, 'P12', 0.3),
     (86.99, 'P11', 0.3),
     (90.05, ('pola', [('L12', 0.0, 'Xe đưa đón an toàn', 'Tháng 10/2025'), ('L13', 0.5, 'Cùng nhau lên đường', 'Tháng 10/2025')]), 0),
     (93.51, 'P18', 0.3), (97.43, 'P13', 0.5),
