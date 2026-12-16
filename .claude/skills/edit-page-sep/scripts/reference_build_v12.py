@@ -1,4 +1,4 @@
-# Mẫu tham khảo: video "Tại sao tháng nào Candles Kids cũng tổ chức dã ngoại" (polaroid, sub trơn cố định dưới, từ khóa vàng kiểu hook phía trên, tag phía trên 5s, cảnh cô áo trắng đưa lên đầu, chèn clip bé nói giữ tiếng).
+# Mẫu tham khảo: video "Tại sao tháng nào Candles Kids cũng tổ chức dã ngoại" (polaroid, sub trơn cố định dưới, từ khóa vàng kiểu hook, tag phía trên 5s, RampClip tốc độ cong, chèn clip bé nói giữ tiếng).
 """Dựng 'Tại sao tháng nào Candles Kids cũng tổ chức dã ngoại' — EDIT PAGE SẾP.
 Hook 0–3s (cắt nhanh + text hook vàng, không sub) → tag tên phía trên (mẫu xanh đã chốt) →
 B-roll + sub ĐEN TRẮNG (chữ trắng viền đen, highlight hộp trắng chữ đen, icon nơi chốn/thời gian) →
@@ -308,7 +308,7 @@ class Pola:
 
 # shot list: (thời gian bắt đầu, source | ('pola', [(src, in, chú thích, ngày)…]), in-point)
 PLAN = [  # mỗi source chỉ dùng 1 lần trong thân video
-    (11.19, 'P07', 0.3), (13.11, 'P05', 0.3), (14.73, 'P04', 0.8),   # cảnh cô áo trắng đưa lên đầu
+    (11.19, 'P07', 0.0), (14.73, 'P04', 0.8),   # cảnh cô áo trắng đưa lên đầu
     (16.70, 'P01', 0.3), (19.11, 'L05', 0.5),
     (21.33, ('pola', [('L08', 0.5, 'Tận tay khám phá', 'Tháng 06/2025'), ('L09', 0.3, 'Ngắm khu vườn thú', 'Tháng 06/2025')]), 0),
     (25.53, 'L07', 0.3), (28.49, 'P02', 0.5),
@@ -322,7 +322,7 @@ PLAN = [  # mỗi source chỉ dùng 1 lần trong thân video
     (69.15, 'P06', 0.5),
     (72.71, 'P38', 0.5), (75.03, 'P26', 0.5),
     (78.11, 'P41', 0.3),
-    (80.77, 'P17', 0.3), (83.51, 'P12', 0.3),
+    (80.77, 'P05', 0.3), (83.51, 'P12', 0.3),
     (86.99, 'P11', 0.3),
     (90.05, ('pola', [('L12', 0.0, 'Xe đưa đón an toàn', 'Tháng 10/2025'), ('L13', 0.5, 'Cùng nhau lên đường', 'Tháng 10/2025')]), 0),
     (93.51, 'P18', 0.3), (97.43, 'P13', 0.5),
@@ -349,11 +349,39 @@ for sh in SHOTS:
     key = f'{inv(sh[0]):.2f}'
     sh[4] = 1490 if isinstance(sh[2], tuple) else SUBY_FIX.get(key, SUBY.get(key, 1250))
 
-HOOK = [('P33', 0.5), ('P31', 0.8), ('P36', 1.0), ('P25', 1.0), ('P43', 0.5), ('L06', 1.0), ('P10', 0.5), ('P20', 0.6), ('P29', 0.4), ('P39', 0.5)]
+HOOK = [('B06', 0.4), ('P31', 0.8), ('B07', 1.0), ('P24', 1.0), ('B04', 1.2), ('P21', 0.5), ('P30', 2.0), ('B05', 1.5), ('P10', 0.5), ('P42', 2.0)]
 HK = HOOK_END / len(HOOK)
+
+class RampClip(Clip):
+    """Lấy FULL clip + đường cong tốc độ kiểu CapCut 'Dựng phim' (nhanh–chậm–nhanh) + lùi khung (zoom out, nền mờ)."""
+    SC = 0.84
+    def __init__(self, n, tin, dur):
+        self.n, self.tin, self.dur, self.size, self.zoom = n, tin, dur, (W, H), (1.0, 1.0)
+        self.path = SRCMAP[n]; self.L = fdur(self.path) - tin - 0.08
+        self.k = 1.0; self.p = None; self.last = None; self.fi = 0
+    def open(self):
+        self.p = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', str(self.tin), '-i', self.path, '-an', '-vf', f'fps=60,scale={W}:{H}:flags=bicubic',
+                                   '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE, bufsize=10 ** 8)
+    def remap(self, lt):
+        u = min(1, max(0, lt / self.dur))
+        return (0.35 * u + 2.6 * ((2 * u - 1) ** 3 + 1) / 6) / (0.35 + 2.6 / 3) * self.L
+    def get(self, lt):
+        if self.p is None: self.open()
+        want = int(self.remap(lt) * 60); nb = W * H * 3
+        while self.fi <= want:
+            b = self.p.stdout.read(nb)
+            if len(b) < nb: break
+            self.last = np.frombuffer(b, np.uint8).reshape(H, W, 3); self.fi += 1
+        fr = self.last
+        bg = cv2.resize(cv2.GaussianBlur(cv2.resize(fr, (W // 8, H // 8)), (0, 0), 6), (W, H), interpolation=cv2.INTER_LINEAR)
+        bg = (bg.astype(np.float32) * 0.8).astype(np.uint8)
+        w2, h2 = int(W * self.SC), int(H * self.SC); sm = cv2.resize(fr, (w2, h2), interpolation=cv2.INTER_AREA)
+        x0, y0 = (W - w2) // 2, 40; bg[y0:y0 + h2, x0:x0 + w2] = sm
+        return bg
 
 def make(sh, dur):
     s, tin = sh
+    if s == 'P07': return RampClip(s, tin, dur)
     if isinstance(s, tuple): return Pola(s[1], dur)
     return Clip(s, tin, dur)
 
