@@ -1,4 +1,4 @@
-# Mẫu tham khảo: video "Tại sao tháng nào Candles Kids cũng tổ chức dã ngoại" (polaroid, sub trơn cố định dưới, từ khóa vàng kiểu hook phía trên, tag phía trên, chèn clip bé nói giữ tiếng).
+# Mẫu tham khảo: video "Tại sao tháng nào Candles Kids cũng tổ chức dã ngoại" (polaroid, sub trơn cố định dưới, từ khóa vàng kiểu hook phía trên, tag phía trên hiển thị lâu, chèn clip bé nói giữ tiếng).
 """Dựng 'Tại sao tháng nào Candles Kids cũng tổ chức dã ngoại' — EDIT PAGE SẾP.
 Hook 0–3s (cắt nhanh + text hook vàng, không sub) → tag tên phía trên (mẫu xanh đã chốt) →
 B-roll + sub ĐEN TRẮNG (chữ trắng viền đen, highlight hộp trắng chữ đen, icon nơi chốn/thời gian) →
@@ -38,7 +38,7 @@ def inv(tn):
 DUR = round(ORIG_DUR + sum(b1 - b0 for _, _, b0, b1, *_ in INS), 3)
 BLACK = (16.70, me(126.217))
 HOOK_END = 3.0
-TAG = (3.05, 5.82)
+TAG = (3.05, 10.95)
 
 def ease(p):
     p = min(1, max(0, p)); return 1 - (1 - p) ** 4
@@ -142,6 +142,7 @@ for k in range(len(SUBS) - 1):
     if SUBS[k + 1][0] - SUBS[k][1] < 0.7: SUBS[k][1] = SUBS[k + 1][0]
     else: SUBS[k][1] += 0.25
 SUBS[-1][1] += 0.3
+SUBS = [x for x in SUBS if x[0] >= TAG[1] - 0.05]          # không chạy sub khi tag tên đang hiện
 assert SUBS[0][0] > TAG[1] - 0.05, SUBS[0]
 
 def render_sub(txt, fs0=76):
