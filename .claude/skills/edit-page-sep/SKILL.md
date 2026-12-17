@@ -120,6 +120,7 @@ Render: `python3 scripts/outro.py OUT.mp4 [--dur 5] [--preview outro.png]` → 5
 - [ ] Đúng trụ cột, đúng template dựng
 - [ ] Hook rõ trong 1–3 giây đầu, hiện ngay từ khung 0
 - [ ] Nội dung không bị cắt sai nghĩa
+- [ ] (Biến thể v13, khi brief yêu cầu) Sub chữ vàng ánh kim (gradient #FCECB4→#D6AC56) viền xanh #064B3D, không highlight; từ khóa khung đỏ #b81c18 chữ trắng Be Vietnam Pro ExtraBold IN HOA, nhảy lên phía trên y≈236 theo câu sub, không hiện trong cảnh 3 khung (đã có tiêu đề) và cảnh có mặt người sát mép trên; câu sub trùng hoàn toàn với từ khóa đang hiện → BỎ sub đoạn đó (chỉ giữ từ khóa) — mẫu `scripts/reference_build_v13.py`
 - [ ] Phụ đề chính xác, ≤ 2 dòng, dễ đọc, đúng vùng an toàn, **không che mặt BẤT KỲ AI** (bé, cô, phụ huynh, giám khảo, khán giả ngồi dưới) — chụp 1 khung giữa MỖI câu sub, soát hết; cảnh khán giả/hội trường/bé đứng gần → hạ sub xuống y≈1520–1560 (đặt riêng từng cảnh), cảnh 3 khung sub ở 1530 dưới khung cuối; vị trí sub tính theo cảnh chiếm phần lớn câu
 - [ ] Màu sắc nhất quán, da tự nhiên, không filter
 - [ ] Giọng rõ, nhạc không lấn tiếng

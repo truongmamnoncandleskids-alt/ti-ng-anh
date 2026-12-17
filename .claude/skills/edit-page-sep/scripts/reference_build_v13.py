@@ -1,4 +1,4 @@
-# Mẫu tham chiếu v13 (mẫu 1 Sân khấu 3 khung + hook collage polaroid) — import v12build cho helper.
+# Mẫu tham chiếu v13 (mẫu 1 Sân khấu 3 khung + hook collage polaroid; v2: sub vàng viền xanh + từ khóa khung đỏ) — import v12build cho helper.
 """Dựng 'Vì sao Candles Kids Got Talent được tổ chức hàng năm' — EDIT PAGE SẾP, mẫu 1 (Sân khấu 3 khung) + hook 3 (collage polaroid).
 Hook 0–3s: nền xanh + chữ vàng ánh kim + 5 polaroid tiết mục (video chạy) tung ra → cô Phượng + tag tên xanh 1/3 dưới (3.05–8.05) →
 B-roll (cắt dọc 9:16 hoặc 3 khung + tiêu đề champagne) + phụ đề kem viền xanh, highlight khung xanh chữ champagne → cô kết → outro.
@@ -89,7 +89,49 @@ def sub_cream(txt, fs0=74):                   # phụ đề mặc định skill:
     sh = im.getchannel('A').filter(ImageFilter.GaussianBlur(6)).point(lambda v: int(v * 0.35))
     out = Image.new('RGBA', im.size); s2 = Image.new('RGBA', im.size, (0, 0, 0, 255)); s2.putalpha(sh); out.alpha_composite(s2, (0, 3)); out.alpha_composite(im)
     return out
-SUBIMG = [sub_cream(t) for _, _, t in SUBS]
+def sub_gold(txt, fs0=74):                    # v2: chữ VÀNG ánh kim viền xanh, không highlight
+    lines = [re.sub(r'\s+', ' ', plain(l)).strip() for l in txt.split('/')]
+    d0 = ImageDraw.Draw(Image.new('L', (8, 8))); fs = fs0; f = FT(BX, fs)
+    while max(d0.textlength(l, font=f) for l in lines) > 900 and fs > 54: fs -= 2; f = FT(BX, fs)
+    lh = int(fs * 1.36); Hh = lh * len(lines) + 30
+    st = Image.new('RGBA', (W, Hh)); ds = ImageDraw.Draw(st); m = Image.new('L', (W, Hh)); dm = ImageDraw.Draw(m)
+    for r, l in enumerate(lines):
+        x = (W - d0.textlength(l, font=f)) / 2; y = 12 + r * lh
+        ds.text((x, y), l, font=f, fill=GREEN, stroke_width=9, stroke_fill=GREEN); dm.text((x, y), l, font=f, fill=255)
+    g = np.zeros((Hh, 3), np.float32)
+    for r in range(len(lines)):
+        y0 = 12 + r * lh + fs * 0.18; y1 = 12 + r * lh + fs * 1.15
+        for yy in range(Hh):
+            if y0 - fs * 0.3 <= yy <= y1 + fs * 0.3:
+                u = min(1, max(0, (yy - y0) / (y1 - y0)))
+                g[yy] = np.array([252, 236, 180]) * (1 - u) + np.array([214, 172, 86]) * u if u > 0.5 or True else 0
+    gold = Image.fromarray(np.broadcast_to(g[:, None, :], (Hh, W, 3)).astype(np.uint8)).convert('RGBA'); gold.putalpha(m)
+    sh = st.getchannel('A').filter(ImageFilter.GaussianBlur(7)).point(lambda v: int(v * 0.4))
+    out = Image.new('RGBA', st.size); s2 = Image.new('RGBA', st.size, (0, 0, 0, 255)); s2.putalpha(sh)
+    out.alpha_composite(s2, (0, 4)); out.alpha_composite(st); out.alpha_composite(gold); return out
+SUBIMG = [sub_gold(t) for _, _, t in SUBS]
+
+RED = (184, 28, 24)                           # đỏ đậm #b81c18
+def kw_red(txt):                              # từ khóa phía trên: khung đỏ, chữ trắng IN HOA
+    txt = txt.rstrip('.,!?:').upper(); d0 = ImageDraw.Draw(Image.new('L', (8, 8))); fs = 66; f = FT(BX, fs)
+    while d0.textlength(txt, font=f) + 70 > 900 and fs > 40: fs -= 2; f = FT(BX, fs)
+    tw = d0.textlength(txt, font=f); w = int(tw + 70); h = int(fs * 1.6)
+    im = Image.new('RGBA', (w + 30, h + 34))
+    sh = Image.new('L', im.size); ImageDraw.Draw(sh).rounded_rectangle((15, 22, w + 15, h + 22), 18, fill=150)
+    s2 = Image.new('RGBA', im.size, (40, 0, 0, 255)); s2.putalpha(sh.filter(ImageFilter.GaussianBlur(9))); im.alpha_composite(s2)
+    d = ImageDraw.Draw(im); d.rounded_rectangle((15, 12, w + 15, h + 12), 18, fill=RED + (255,))
+    d.text((15 + 35, 12 + (h - fs * 1.24) / 2), txt, font=f, fill=(255, 255, 255))
+    return im
+KW_SKIP = {'le9'}                             # mặt bé sát mép trên → không hiện từ khóa
+KW_FIX = {'Candles Kids': 'Candles Kids Got Talent'}
+KW = []
+for a0, a1, t in SUBS:
+    m_ = re.search(r'\{([^}]*)\}', t)
+    if not m_: continue
+    k = m_.group(1).rstrip('.,!?:'); k = KW_FIX.get(k, k) if 'Got Talent' in t else k
+    if 'Got Talent' in t and k == 'Candles Kids Got Talent' and KW and KW[-1][2] == k.upper(): continue
+    if KW and KW[-1][2] == k.upper() and a0 - KW[-1][1] < 0.3: KW[-1][1] = a1; continue
+    KW.append([a0, a1, k.upper(), None])
 
 # ------------------------------------------------------------ nguồn video
 def fdur(p): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p]))
@@ -249,6 +291,8 @@ def hook_frame(t, clips):
         im.alpha_composite(sh, (px - r.width // 2 + 8, py - r.height // 2 + 14 + dy)); im.alpha_composite(r, (px - r.width // 2, py - r.height // 2 + dy))
     return np.array(im.convert('RGB'))
 
+b.KW = KW; b.KWIMG = [kw_red(k) for _, _, k, _ in KW]; b.KW_Y = 236
+
 # ------------------------------------------------------------ tag tên (mẫu xanh chốt, 1/3 dưới, căn trái)
 b.TTOP = 1190
 for l, dy in zip(b.TAGL, (52, 118, 172)): l.cy = b.TTOP + dy
@@ -266,6 +310,13 @@ def shot_y(t):
     for sh in SHOTS:
         if sh[0] <= t < sh[1]: return sh[4]
     return 1290                                # cảnh cô Phượng: dưới cằm, trên thân
+
+def _nz(z): return re.sub(r'[^\w ]', '', z.lower()).split()
+def _kw_shown(t): return not any(sh[0] - 0.05 <= t < sh[1] and (isinstance(sh[2], tuple) or sh[2] in KW_SKIP) for sh in SHOTS)
+SUBHIDE = set()                               # sub trùng hoàn toàn từ khóa (đang hiện) → bỏ sub đoạn đó
+for k, (a0, a1, txt) in enumerate(SUBS):
+    if any(x[0] <= a0 + 0.01 < x[1] and _nz(x[2]) == _nz(plain(txt)) for x in KW) and _kw_shown((a0 + a1) / 2): SUBHIDE.add(k)
+print('bỏ sub:', [plain(SUBS[k][2]) for k in sorted(SUBHIDE)])
 
 def render(out, t0, t1, frames=None):
     N0 = int(round(t0 * FPS)); N1 = N0 + 1 if frames else int(round((t1 or DUR) * FPS))
@@ -311,10 +362,12 @@ def render(out, t0, t1, frames=None):
         im = Image.fromarray(np.ascontiguousarray(fr)).convert('RGBA')
         if t >= HOOK_END:
             if not any(sh[0] <= t < sh[1] and isinstance(sh[2], tuple) for sh in SHOTS): im.alpha_composite(BOTTOM)
+            in_trip = any(sh[0] - 0.05 <= t < sh[1] and (isinstance(sh[2], tuple) or sh[2] in KW_SKIP) for sh in SHOTS)
+            if not (TAG[0] <= t < TAG[1]) and not in_trip: b.kw_layer(t, im)
             if TAG[0] <= t < TAG[1]: b.tag_layer(t, im)
             else:
                 k, p = sub_at(t)
-                if k is not None:
+                if k is not None and k not in SUBHIDE:
                     si = SUBIMG[k]; cy = shot_y((SUBS[k][0] + SUBS[k][1]) / 2)   # vị trí theo cảnh chiếm phần lớn câu
                     y = int(cy - si.height / 2 + 14 * (1 - p))
                     s2 = si if p >= 1 else si.copy()
