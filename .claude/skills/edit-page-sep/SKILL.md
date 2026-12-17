@@ -120,7 +120,7 @@ Render: `python3 scripts/outro.py OUT.mp4 [--dur 5] [--preview outro.png]` → 5
 - [ ] Đúng trụ cột, đúng template dựng
 - [ ] Hook rõ trong 1–3 giây đầu, hiện ngay từ khung 0
 - [ ] Nội dung không bị cắt sai nghĩa
-- [ ] Phụ đề chính xác, ≤ 2 dòng, dễ đọc, đúng vùng an toàn, không che mặt
+- [ ] Phụ đề chính xác, ≤ 2 dòng, dễ đọc, đúng vùng an toàn, **không che mặt BẤT KỲ AI** (bé, cô, phụ huynh, giám khảo, khán giả ngồi dưới) — chụp 1 khung giữa MỖI câu sub, soát hết; cảnh khán giả/hội trường/bé đứng gần → hạ sub xuống y≈1520–1560 (đặt riêng từng cảnh), cảnh 3 khung sub ở 1530 dưới khung cuối; vị trí sub tính theo cảnh chiếm phần lớn câu
 - [ ] Màu sắc nhất quán, da tự nhiên, không filter
 - [ ] Giọng rõ, nhạc không lấn tiếng
 - [ ] B-roll đúng nội dung, không gây hiểu nhầm; không chồng hình lên mặt bé
