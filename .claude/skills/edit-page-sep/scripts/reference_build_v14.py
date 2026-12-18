@@ -1,4 +1,4 @@
-# MẪU THAM KHẢO v14 (Got Talent đổi mới): hook A Trước/Sau, motion graphic 6 ý không sub, từ khóa = thông điệp riêng, soát khung an toàn bằng số đo.
+# MẪU THAM KHẢO v14 (Got Talent đổi mới): hook A Trước/Sau, motion graphic 6 ý + motion ghép 2x2 tiết mục (không sub), từ khóa = thông điệp riêng, sub cố định mép dưới y=1580, soát khung an toàn bằng số đo.
 """Dựng v14 'Got Talent thành công là để tiếp tục đổi mới' — EDIT PAGE SẾP.
 Hook A (Trước/Sau: nửa trên video mùa trước, nửa dưới xanh chữ vàng) → cô Phượng + tag tên → cảnh 2 B-roll (folder cảnh 2&3) →
 cảnh 3 MOTION GRAPHIC 6 thay đổi (không sub) → cảnh 4 profile bé (cắt vùng trên, né sub cháy) → cảnh 5 (folder cảnh 5) → cô kết → outro.
@@ -82,6 +82,7 @@ def center_w(im):                              # đặt lại vào canvas rộng
     c = Image.new('RGBA', (W, im.height)); c.alpha_composite(im, ((W - im.width) // 2, 0)); return c
 SUBIMG = [center_w(fit_w(m.sub_gold(t))) for _, _, t in SUBS]
 SUBBB = [_bb(si) for si in SUBIMG]
+SUB_BOTTOM = 1580
 
 # Từ khóa = THÔNG ĐIỆP giáo dục / khích lệ riêng (không chép chữ từ sub → không trùng)
 KWMAN = [
@@ -218,6 +219,43 @@ class MG:
         return np.array(im.convert('RGB'))
     def close(self): self.c.close()
 
+
+# ------------------------------------------------------------ motion ghép tiết mục (lưới 2x2 khung video bật lần lượt, không sub)
+class Collage:
+    TW, TH, FR = 390, 510, 12
+    POS = [(305, 470, -2.0), (775, 470, 2.0), (305, 1030, 1.5), (775, 1030, -1.5)]
+    def __init__(self, items, title, line, dur):
+        self.dur = dur
+        self.cl = []
+        for n, tin, cx in items:
+            cw = int(1080 * self.TW / self.TH); x0 = int(min(max(0, 1920 * cx - cw / 2), 1920 - cw))
+            self.cl.append(Clip(n, tin, dur, [f'crop={cw}:1080:{x0}:0'], (self.TW, self.TH), zoom=(1.0, 1.05), hold=True))
+        im = Image.fromarray(MBG).convert('RGBA'); d = ImageDraw.Draw(im)
+        place(im, b.gold_text(title, FT(PF, 66)), 226)
+        place(im, b.gold_text(line, FT(PI, 44)), 330)
+        d.line((W / 2 - 110, 430, W / 2 + 110, 430), fill=CHAMP + (255,), width=3); b.diamond(d, W / 2, 430, 6, CHAMP + (255,))
+        self.bg = im
+        fw, fh = self.TW + 2 * self.FR, self.TH + 2 * self.FR
+        self.frame = Image.new('RGBA', (fw + 40, fh + 40)); sh = Image.new('L', self.frame.size)
+        ImageDraw.Draw(sh).rounded_rectangle((20, 30, 20 + fw, 30 + fh), 18, fill=150)
+        s2 = Image.new('RGBA', self.frame.size, (0, 15, 10, 255)); s2.putalpha(sh.filter(ImageFilter.GaussianBlur(14))); self.frame.alpha_composite(s2)
+        ImageDraw.Draw(self.frame).rounded_rectangle((20, 20, 20 + fw, 20 + fh), 18, fill=CREAM + (255,))
+        self.mask = Image.new('L', (self.TW, self.TH)); ImageDraw.Draw(self.mask).rounded_rectangle((0, 0, self.TW - 1, self.TH - 1), 10, fill=255)
+    def get(self, lt):
+        u = lt - XF; im = self.bg.copy()
+        for j, (c, (cx, y0, rot)) in enumerate(zip(self.cl, self.POS)):
+            fr_ = c.get(lt); q = back((u + 0.1 - j * 0.22) / 0.45)
+            if q <= 0: continue
+            t_ = self.frame.copy(); v = Image.fromarray(fr_).convert('RGBA'); v.putalpha(self.mask); t_.alpha_composite(v, (20 + self.FR, 20 + self.FR))
+            sc = 0.6 + 0.4 * q; t_ = t_.rotate(rot * (2 - q), resample=Image.BICUBIC, expand=True)
+            t_ = t_.resize((max(1, int(t_.width * sc)), max(1, int(t_.height * sc))), Image.BILINEAR)
+            if q < 1: t_.putalpha(t_.getchannel('A').point(lambda a: int(a * min(1, q * 1.5))))
+            cy = y0 + (self.TH + 2 * self.FR) / 2
+            im.alpha_composite(t_, (int(cx - t_.width / 2), int(cy - t_.height / 2)))
+        return np.array(im.convert('RGB'))
+    def close(self):
+        for c in self.cl: c.close()
+
 # ------------------------------------------------------------ kế hoạch cảnh
 C4 = 'c4_khoi'
 PLAN = [  # (bắt đầu, nguồn, in-point) — nguồn: tên clip | ('T', items, tiêu đề) | ('MG', k, clip)
@@ -227,8 +265,11 @@ PLAN = [  # (bắt đầu, nguồn, in-point) — nguồn: tên clip | ('T', ite
     (31.66, ('MG', 0, 'c23_0297'), 0.3), (34.74, ('MG', 1, 'c23_0255'), 0.5), (42.16, ('MG', 2, 'c23_0214'), 0.0),
     (50.10, ('MG', 3, 'c23_0446'), 0.0), (62.72, ('MG', 4, 'c23_0242'), 1.0), (66.84, ('MG', 5, 'c23_0462'), 0.3),
     # cảnh 4 — profile bé năm ngoái
-    (76.60, ('T', [(C4, 30.0, 0.38), (C4, 104.0, 0.40), (C4, 180.0, 0.50)], 'HỒ SƠ THÍ SINH 2025'), 0),
-    (81.56, C4, 226.0), (85.32, C4, 331.0), (88.96, C4, 376.0), (92.28, C4, 401.0), (96.42, C4, 450.0),
+    (76.60, ('T', [(C4, 104.0, 0.40), ('c5_0318', 0.8, 0.40), ('c5_0371', 4.0, 0.42)], 'HỒ SƠ THÍ SINH 2025'), 0),
+    (81.56, 'c5_0384', 1.0),
+    (85.32, ('C', [('c23_0297', 3.5, 0.33), ('c5_0371', 0.5, 0.50), ('c5_0358', 0.3, 0.30), ('c5_0298', 1.0, 0.48)],
+             'SÂN KHẤU CỦA CÁC CON', 'Mỗi con - một màu sắc riêng'), 0),
+    (92.28, 'c5_0318', 2.0), (96.42, C4, 450.0),
     # cảnh 5 — folder cảnh 5
     (101.20, 'c5_0415', 0.5), (104.32, ('T', [('c5_0304', 0.5, 0.45), ('c5_0347', 0.5, 0.42), ('c5_0389', 0.2, 0.45)], 'HÀNH TRÌNH CANDLES KIDS'), 0),
     (108.60, 'c5_0345', 0.5), (111.56, 'c5_0298', 0.3), (114.34, 'c5_0330', 2.0),
@@ -236,9 +277,9 @@ PLAN = [  # (bắt đầu, nguồn, in-point) — nguồn: tên clip | ('T', ite
 SHOT_END = 117.40
 XF = 0.35
 CX = {'c23_0331': 0.5, 'c23_0300': 0.50, 'c23_0265': 0.62, 'c23_0290': 0.30, 'c23_0200': 0.55, 'c23_0225': 0.5,
-      'c5_0415': 0.5, 'c5_0345': 0.42, 'c5_0298': 0.48, 'c5_0330': 0.70,
+      'c5_0415': 0.5, 'c5_0345': 0.42, 'c5_0298': 0.48, 'c5_0330': 0.70, 'c5_0358': 0.30, 'c5_0371': 0.47, ('c23_0297', 3.5): 0.33, 'c5_0384': 0.50, 'c5_0318': 0.78,
       (C4, 226.0): 0.60, (C4, 331.0): 0.58, (C4, 376.0): 0.55, (C4, 401.0): 0.62, (C4, 450.0): 0.64}
-SUBY = {'c23_0331': 1560, 'c23_0300': 1560, 'c5_0345': 1560, 'c5_0415': 1560}                                     # chỉnh sau khi soát mặt từng câu
+SUBY = {'c5_0318': 1560, 'c5_0384': 1560, 'c5_0371': 1560, 'c23_0331': 1560, 'c23_0300': 1560, 'c5_0345': 1560, 'c5_0415': 1560}                                     # chỉnh sau khi soát mặt từng câu
 def cx_of(s, tin): return CX.get((s, tin), CX.get(s, 0.5))
 SHOTS = []
 for j, (t, s, tin) in enumerate(PLAN):
@@ -249,10 +290,11 @@ def make(sh):
     t0, t1, s, tin, _ = sh; dur = t1 - t0 + 2 * XF
     if isinstance(s, tuple) and s[0] == 'T': return Trip(s[1], s[2], dur)
     if isinstance(s, tuple) and s[0] == 'MG': return MG(s[1], s[2], tin, dur)
+    if isinstance(s, tuple) and s[0] == 'C': return Collage(s[1], s[2], s[3], dur)
     return full_clip(s, tin, dur, cx_of(s, tin))
 KW_SKIP = set()
 def kw_off(t): return any(sh[0] - 0.05 <= t < sh[1] and (isinstance(sh[2], tuple) or sh[2] in KW_SKIP) for sh in SHOTS)
-SUBHIDE = set()
+SUBHIDE = {k for k, (a0, a1, _) in enumerate(SUBS) if any(sh[0] <= (a0 + a1) / 2 < sh[1] and isinstance(sh[2], tuple) and sh[2][0] == 'C' for sh in SHOTS)}  # motion: bỏ sub
 
 # ------------------------------------------------------------ hook A: TRƯỚC / SAU
 HSRC = ('c23_0462', 3.5, 0.55)
@@ -355,9 +397,8 @@ def render(out, t0, t1, frames=None):
                 k, p = sub_at(t)
                 if k is not None and k not in SUBHIDE:
                     si = SUBIMG[k]; cy = shot_y((SUBS[k][0] + SUBS[k][1]) / 2)
-                    y = int(cy - si.height / 2)
                     _, by0, _, by1 = SUBBB[k]
-                    y = min(y, SAFE[3] - 10 - by1); y = max(y, SAFE[1] - by0)
+                    y = SUB_BOTTOM - by1                 # sub CỐ ĐỊNH: mép dưới chữ luôn ở y=1580
                     y += int(14 * (1 - p))
                     s2 = si if p >= 1 else si.copy()
                     if p < 1: s2.putalpha(si.getchannel('A').point(lambda v: int(v * p)))
@@ -406,6 +447,8 @@ def audio(out):
         add(swish(0.45, 0.04 if j == 0 else 0.03), a0 - 0.3)
         if isinstance(s, tuple) and s[0] == 'T':
             for q in range(3): add(tick(0.03), a0 + 0.05 + q * 0.16 + 0.3)
+        if isinstance(s, tuple) and s[0] == 'C':
+            for q in range(4): add(pop(0.045), a0 + 0.05 + q * 0.22)
         if isinstance(s, tuple) and s[0] == 'MG': add(pop(0.05), a0 + 0.2); add(bell(0.025, 1318.5 * (1 + 0.06 * s[1])), a0 + 0.25)
     add(swish(0.45, 0.04), SHOT_END - 0.1)
     KEYS = ('Got Talent 2025', 'không ngừng phát triển', 'tự tin', 'người chiến thắng', 'hành trình', 'Got Talent 2026')
