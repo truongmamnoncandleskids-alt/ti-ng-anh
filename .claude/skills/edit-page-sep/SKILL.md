@@ -97,6 +97,7 @@ Chi tiết trang phục, bối cảnh, góc máy, cấu trúc từng trụ cột
    - **Khung polaroid:** cặp polaroid trắng nghiêng ±2.5° + chú thích (mục 5b, mẫu `reference_build_v12.py`).
    Chỉ cắt dọc 608×1080 khi người/hành động đủ lớn và đã canh giữa (luật 1).
 4. **LUÔN GỬI 5 OPTION VISUAL HOOK ĐỂ DUYỆT TRƯỚC KHI DỰNG:** với mỗi video mới, render 5 mẫu hook khác nhau (cùng 1 source/khung hình để dễ so sánh, đúng bảng màu + font kênh, không che mặt), ghép thành 1 ảnh bảng so sánh đánh số 1–5 gửi chị P chọn → **chỉ dựng sau khi được chọn mẫu**.
+5. **CHỐNG RUNG SOURCE NẾU CẦN:** trước khi dựng, đo rung tay mọi source bằng `python3 scripts/stabilize.py IN.mp4 --check`; source vượt ngưỡng (jitter > 1.2 px) → `python3 scripts/stabilize.py IN.mp4 OUT.mp4` (ffmpeg vidstab 2 lượt, tự phóng nhẹ để không lộ viền đen, giữ tiếng) rồi dựng bằng bản đã chống rung; source không rung thì giữ nguyên (không xử lý thừa). Chống rung xong vẫn phải soát lại canh giữa + chữ không che mặt (khung bị phóng nhẹ).
 
 **Từ khóa / nhãn:** 1–3 cụm/video, ngắn; không tô màu gần như mọi câu.
 
