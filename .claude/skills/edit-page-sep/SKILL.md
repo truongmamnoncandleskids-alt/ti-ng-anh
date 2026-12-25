@@ -88,6 +88,16 @@ Chi tiết trang phục, bối cảnh, góc máy, cấu trúc từng trụ cột
   - *Nhân vật trong source:* ưu tiên dùng TẤT CẢ các cảnh có cô Phượng (cô MC áo trắng) trong source và **đưa lên sớm** — phủ ngay câu mở đầu sau tag (ví dụ "đằng sau mỗi chuyến đi…"); bỏ cảnh giáo viên tự quay selfie cầm mic.
   - Vị trí sub tự động tránh mặt theo từng cảnh (haar, chọn 1100/1250/1400/1460) rồi duyệt bằng mock từng cảnh.
 
+### 5c. LUẬT BẮT BUỘC (chị P chốt 12/2026 — áp dụng cho MỌI video, ưu tiên cao hơn các mục trên)
+1. **CANH NHÂN VẬT NGAY GIỮA KHUNG:** khi cắt dọc 9:16 từ source (ngang, vuông hay dọc rộng), đặt nhân vật chính (bé/cô/người đang nói) vào **giữa khung theo chiều ngang**; đo vị trí người trên frame rồi chọn tâm cắt `cx` riêng TỪNG cảnh (không dùng 1 mức cố định). Không để nhân vật lệch mép/bị cắt nửa người; cảnh nhiều người thì canh nhóm chính vào giữa.
+2. **CHỮ KHÔNG CHE MẶT:** hook, tag tên, từ khóa, sub, tiêu đề motion — tuyệt đối không đè lên mặt BẤT KỲ AI (đặc biệt cảnh 1 người: cô Phượng nói trực tiếp, cận 1 bé). Soát mock 1 khung giữa MỖI câu sub + mỗi nhịp cắt hook; mặt rơi vào vùng chữ → đổi đoạn source / đổi tâm cắt / dịch hình, KHÔNG dời chữ ra ngoài vùng an toàn.
+3. **SOURCE NGANG KHÔNG CẮT DỌC TRƠN:** ưu tiên một trong 3 cách (chọn theo nội dung đoạn thoại):
+   - **Ghép nhiều source:** 3 khung xếp dọc + tiêu đề (mục 5b) hoặc ghép **2×2** nhiều tiết mục;
+   - **Đưa vào motion graphic:** nền xanh #064B3D, tiêu đề vàng ánh kim, source nằm trong khung viền champagne, thẻ chữ thông điệp bật theo lời thoại (mẫu class `Grid` + `EndMotion` trong `scripts/reference_build_v17.py` — cảnh motion KHÔNG chạy sub);
+   - **Khung polaroid:** cặp polaroid trắng nghiêng ±2.5° + chú thích (mục 5b, mẫu `reference_build_v12.py`).
+   Chỉ cắt dọc 608×1080 khi người/hành động đủ lớn và đã canh giữa (luật 1).
+4. **LUÔN GỬI 5 OPTION VISUAL HOOK ĐỂ DUYỆT TRƯỚC KHI DỰNG:** với mỗi video mới, render 5 mẫu hook khác nhau (cùng 1 source/khung hình để dễ so sánh, đúng bảng màu + font kênh, không che mặt), ghép thành 1 ảnh bảng so sánh đánh số 1–5 gửi chị P chọn → **chỉ dựng sau khi được chọn mẫu**.
+
 **Từ khóa / nhãn:** 1–3 cụm/video, ngắn; không tô màu gần như mọi câu.
 
 **Nguyên tắc ảnh trẻ em:** KHÔNG chồng chữ/đồ họa lên mặt bé; không dùng cảnh làm trẻ xấu hổ, tổn thương, bị nhận diện trong tình huống nhạy cảm (ví dụ trẻ khóc, ăn vạ → thay bằng motion graphic minh họa).
@@ -113,7 +123,7 @@ Render: `python3 scripts/outro.py OUT.mp4 [--dur 5] [--preview outro.png]` → 5
 
 ## 8. Quy trình làm việc
 
-1. **Trước khi dựng:** đọc kịch bản → xác định trụ cột + dạng kể chuyện (nói trực diện, phỏng vấn, tư liệu, vlog, storytelling) → gạch hook, 2–3 ý chính, câu kết → kiểm footage/âm thanh/quyền hình ảnh. Gửi visual mẫu (khung hook + khung video) cho người dùng duyệt trước khi render nếu là video mới.
+1. **Trước khi dựng:** đọc kịch bản → xác định trụ cột + dạng kể chuyện (nói trực diện, phỏng vấn, tư liệu, vlog, storytelling) → gạch hook, 2–3 ý chính, câu kết → kiểm footage/âm thanh/quyền hình ảnh. **Bắt buộc gửi 5 option visual hook (1 ảnh bảng so sánh, cùng source) cho chị P chọn, chờ duyệt rồi mới dựng** (mục 5c). Bám sát đường hình trong kịch bản: mỗi cảnh lấy đúng folder "cảnh N", mỗi câu thoại khớp hình được mô tả; kịch bản thiếu hình nào thì báo rõ và đề xuất cảnh thay.
 2. **Trong khi dựng:** cắt thừa nhưng không sai nghĩa; B-roll liên quan trực tiếp; không tự thêm thông tin/số liệu/khẳng định ngoài kịch bản.
 3. **Trước khi gửi duyệt:** chạy checklist dưới, kiểm tra thời lượng (ffprobe) và loudness (ebur128), xem mock nhiều khung hình (mặt bé, phụ đề, vùng an toàn), gửi bản preview để chị P duyệt.
 
