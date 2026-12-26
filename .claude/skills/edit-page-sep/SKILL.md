@@ -103,6 +103,16 @@ Chi tiết trang phục, bối cảnh, góc máy, cấu trúc từng trụ cột
 
 **Nguyên tắc ảnh trẻ em:** KHÔNG chồng chữ/đồ họa lên mặt bé; không dùng cảnh làm trẻ xấu hổ, tổn thương, bị nhận diện trong tình huống nhạy cảm (ví dụ trẻ khóc, ăn vạ → thay bằng motion graphic minh họa).
 
+### 5d. CHỐNG ĐƠN ĐIỆU (chị P chốt 12/2026 — "các clip gần đây đơn điệu quá")
+Không dựng theo 1 khuôn lặp (mọi cảnh ~3 s, toàn màn hình, zoom chậm giống nhau, 1 kiểu chuyển cảnh, từ khóa đổi đều 10 s). Mỗi video phải có:
+1. **Nhịp thay đổi:** đoạn montage dồn dập (cắt 0,5–1 s theo phách nhạc) xen đoạn chậm 3–4 s cho khoảnh khắc cảm xúc; có speed ramp và freeze frame; punch-in theo nhịp nói thay vì zoom đều.
+2. **Âm thanh thật:** chèn 1–2 s tiếng thật của source (cô động viên, bé cười, vỗ tay…) giữa các câu thoại, nhất là khi kịch bản ghi "âm thanh thật"; nhạc/giọng nhường chỗ lúc đó.
+3. **Bố cục đa dạng:** ngoài cảnh đơn, dùng ít nhất 3 kiểu trong: chia đôi màn hình (trước/sau), polaroid rơi, freeze + vòng vàng đánh dấu "khoảnh khắc", film strip (source ngang), ghép 3 khung / 2×2.
+4. **Thẻ chương:** mỗi cảnh kịch bản mở bằng thẻ tiêu đề ngắn (≈1 s) đồng bộ phong cách hook (bảng đèn, rèm, vé…), không sub.
+5. **Từ khóa ít mà đắt:** chỉ ở câu nhấn, mỗi lần 1 kiểu xuất hiện; không bắt buộc luôn có từ khóa trên đầu.
+6. **Chuyển cảnh theo chương:** mỗi chương 1 kiểu riêng, khớp phách nhạc; không dùng 1 tiếng "vút" cho cả video.
+7. **Nhạc theo cảm xúc:** nhẹ ở đoạn tập luyện/kể, dâng ở cao trào, ngắt 1 nhịp trước câu chốt, lắng ở kết.
+
 ## 6. Âm thanh
 
 - Giọng nói ưu tiên số 1: lọc ồn vừa đủ, highpass ~70 Hz, loudnorm ≈ −16 LUFS, true peak ≤ −1.5 dBFS.

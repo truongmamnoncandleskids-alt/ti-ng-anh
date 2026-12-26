@@ -9,3 +9,4 @@
 - Từ khóa phía trên (mọi biến thể) phải là thông điệp giáo dục/khích lệ riêng, KHÔNG trùng chữ với sub đang chạy; cảnh motion graphic không sub; chỉ tăng sáng, không bộ lọc (mẫu `scripts/reference_build_v14.py`).
 - LUẬT BẮT BUỘC (skill mục 5c): canh nhân vật ngay giữa khung; chữ không che mặt; source ngang → ghép nhiều source / đưa vào motion / khung polaroid (không cắt dọc trơn); LUÔN gửi 5 option visual hook cho chị P duyệt trước khi dựng; chống rung source nếu cần (`scripts/stabilize.py`, chỉ xử lý source rung).
 - v14: sub cố định 1 vị trí (mép dưới y=1580); motion ghép 2×2 nhiều tiết mục các bé, không sub; không để 1 bé chiếm quá nhiều cảnh.
+- CHỐNG ĐƠN ĐIỆU (skill mục 5d): nhịp cắt thay đổi (montage nhanh xen đoạn chậm, speed ramp, freeze), chèn âm thanh thật, bố cục đa dạng (chia đôi, polaroid, film strip, ghép khung), thẻ chương theo phong cách hook, từ khóa chỉ ở câu nhấn, chuyển cảnh riêng mỗi chương, nhạc theo cảm xúc.
